@@ -13,6 +13,10 @@ is out of date. Every tool is also a CLI verb (`buchcraft --help`). Dotted names
 | `buch_entry_book_gross` | Book a gross amount in one step: account gets net, engine adds tax, contra gets -gross. | `date`, `kreis`, `description`, `account`, `contra` | `beleg_nr`, `gross`, `gross_cents`, `tax_key` |
 | `buch_entry_reverse` | Storno an entry (the only way to correct a booking). | `id`, `date`, `reason` | - |
 | `buch_entry_show` | Show one entry with its lines. | `id` | - |
+| `buch_retention_status` | Retention state of one entry: retain-until date, legal hold, locked flag. Booked rows are never deleted. | `id` | - |
+| `buch_retention_hold` | Set a deletion ban on an entry (e.g. open tax audit). Logged in the audit table. | `id`, `actor`, `reason` | - |
+| `buch_retention_release` | Release a deletion ban. Logged in the audit table. | `id`, `actor`, `reason` | - |
+| `buch_retention_profile` | Get or set the retention country profile (DE 8y/10y, AT 7y, UK 6y, US 3y). Omit country to read. | - | `country` |
 | `buch_journal` | Journal for a date range, optionally one Belegkreis. | `from`, `to` | `kreis`, `limit` |
 | `buch_balance` | Saldenliste (debit, credit, balance per account) for a date range. | `from`, `to` | - |
 | `buch_account_ledger` | Kontoblatt with opening and running balance. | `account`, `from`, `to` | - |

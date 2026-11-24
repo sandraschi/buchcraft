@@ -21,6 +21,8 @@ const AFTER_HELP: &str = "Typical month:
   buchcraft u30 2026-11                         # UVA pre-fill
   buchcraft balance --from 2026-01-01 --to 2026-11-30
   buchcraft close-month 2026-11
+  buchcraft retention status 1                  # GoBD/BAO lock state
+  buchcraft retention profile --country DE      # DE 8y/10y, AT 7y, UK 6y, US 3y
 See HELP.md for workflows and docs/TOOLS.md for every MCP tool.";
 
 #[derive(Parser)]
@@ -86,6 +88,11 @@ enum Cmd {
     },
     /// Show one entry.
     Show { id: i64 },
+    /// Retention lock (GoBD/BAO): status, hold, release, country profile.
+    Retention {
+        #[command(subcommand)]
+        op: RetentionOp,
+    },
     /// Journal for a date range.
     Journal {
         #[arg(long)]
@@ -207,6 +214,33 @@ enum DraftsOp {
     },
 }
 
+#[derive(Subcommand)]
+enum RetentionOp {
+    /// Retention state of one entry.
+    Status { id: i64 },
+    /// Set a deletion ban (e.g. open tax audit).
+    Hold {
+        id: i64,
+        #[arg(long)]
+        actor: String,
+        #[arg(long)]
+        reason: String,
+    },
+    /// Release a deletion ban.
+    Release {
+        id: i64,
+        #[arg(long)]
+        actor: String,
+        #[arg(long)]
+        reason: String,
+    },
+    /// Get or set the retention country profile (DE AT UK US).
+    Profile {
+        #[arg(long)]
+        country: Option<String>,
+    },
+}
+
 fn default_db() -> PathBuf {
     if let Ok(p) = std::env::var("BUCHCRAFT_DB") {
         if !p.trim().is_empty() {
@@ -298,6 +332,27 @@ fn to_tool(cmd: Cmd) -> Result<(&'static str, Value), String> {
             json!({ "id": id, "date": date, "reason": reason }),
         ),
         Cmd::Show { id } => ("buch_entry_show", json!({ "id": id })),
+        Cmd::Retention {
+            op: RetentionOp::Status { id },
+        } => ("buch_retention_status", json!({ "id": id })),
+        Cmd::Retention {
+            op: RetentionOp::Hold { id, actor, reason },
+        } => (
+            "buch_retention_hold",
+            json!({ "id": id, "actor": actor, "reason": reason }),
+        ),
+        Cmd::Retention {
+            op: RetentionOp::Release { id, actor, reason },
+        } => (
+            "buch_retention_release",
+            json!({ "id": id, "actor": actor, "reason": reason }),
+        ),
+        Cmd::Retention {
+            op: RetentionOp::Profile { country },
+        } => (
+            "buch_retention_profile",
+            obj(vec![("country", country.map(Value::String))]),
+        ),
         Cmd::Journal {
             from,
             to,
@@ -640,6 +695,12 @@ mod tests {
             },
             Cmd::Drafts {
                 op: DraftsOp::List { all: true },
+            },
+            Cmd::Retention {
+                op: RetentionOp::Status { id: 1 },
+            },
+            Cmd::Retention {
+                op: RetentionOp::Profile { country: None },
             },
             Cmd::DemoSeed,
         ];

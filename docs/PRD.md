@@ -17,9 +17,10 @@ Austrian double-entry bookkeeping (Einnahmen-Ausgaben is not the model; this is 
 3. Produce U30 figures, Saldenliste and Kontoblatt at month end.
 4. Accept bookings proposed by other craft apps (AfA from assetcraft) as drafts.
 
-## Today (v0.2.0)
+## Today (v0.2.0 + retention Ticket 1)
 
 - Ledger on SQLite WAL with immutability triggers; entries balance to the cent; the engine writes all tax lines; Storno with two-way links; month close.
+- Retention lock: `retention_until` per entry (DE 8y/10y, AT 7y/22y, UK 6y, US 3y via `company_country`), `legal_hold` with append-only audit table, `RETENTION_LOCKED` errors; 4 MCP tools + `retention` CLI verbs.
 - EKR seed chart with tax keys (V20/V10/V13/U20/U10/U13/IG) and U30 Kennzahlen.
 - Bank CSV import (Erste George layouts), dedup, booking of bank lines.
 - Drafts inbox fed by the craft-biz bus (`asset.depreciation_due`), verified end to end with assetcraft.
@@ -33,6 +34,10 @@ Austrian double-entry bookkeeping (Einnahmen-Ausgaben is not the model; this is 
 
 ## Gaps (honest)
 
+- Retention GUI surface not built: no lock icon or retention view in the egui app (status/hold/release exist on CLI + MCP only).
+- DATEV handoff not built (Ticket 2): no DATEVcsv/SKR03-04 export, USt-VA worksheet only as U30 pre-fill.
+- Original-format e-invoice vault not built (Ticket 3): no byte-identical XRechnung/ZUGFeRD archive with hash verify.
+- Verfahrensdokumentation generator + Z1/Z2/Z3 audit bundle not built (Ticket 4).
 - Bank CSV aliases not verified against a real George export.
 - EKR seed account numbers need a Steuerberater check.
 - CAMT.053 import not built.

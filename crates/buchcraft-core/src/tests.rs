@@ -101,6 +101,48 @@ fn book_via_tool_with_de_strings_and_cents() {
 }
 
 #[test]
+fn retention_tools_hold_status_release_profile() {
+    let mut c = ctx("retention");
+    call(&mut c, "buch_accounts_seed", json!({})).unwrap();
+    // Default profile is AT (7y).
+    let p = call(&mut c, "buch_retention_profile", json!({})).unwrap();
+    assert_eq!(p["country"], "AT");
+    call(&mut c, "buch_retention_profile", json!({ "country": "DE" })).unwrap();
+    let e = call(
+        &mut c,
+        "buch_entry_book",
+        json!({
+            "date": "05.10.2026", "kreis": "AR", "description": "Rechnung",
+            "lines": [
+                { "account": 2000, "amount": "1.200,00" },
+                { "account": 4000, "amount_cents": -100000, "tax_key": "U20" }
+            ]
+        }),
+    )
+    .unwrap();
+    let id = e["id"].as_i64().unwrap();
+    assert_eq!(e["retention_until"], "2034-12-31");
+    let st = call(&mut c, "buch_retention_status", json!({ "id": id })).unwrap();
+    assert_eq!(st["retention_until_str"], "2034-12-31");
+    assert_eq!(st["locked"], true);
+    let held = call(
+        &mut c,
+        "buch_retention_hold",
+        json!({ "id": id, "actor": "auditor", "reason": "Bp 2024-2026" }),
+    )
+    .unwrap();
+    assert_eq!(held["legal_hold"], true);
+    let released = call(
+        &mut c,
+        "buch_retention_release",
+        json!({ "id": id, "actor": "auditor", "reason": "done" }),
+    )
+    .unwrap();
+    assert_eq!(released["legal_hold"], false);
+    assert!(call(&mut c, "buch_retention_profile", json!({ "country": "XX" })).is_err());
+}
+
+#[test]
 fn inbox_drain_creates_drafts_and_rejects_unknown() {
     let mut c = ctx("inbox");
     call(&mut c, "buch_accounts_seed", json!({})).unwrap();

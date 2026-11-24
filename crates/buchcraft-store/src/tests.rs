@@ -386,6 +386,36 @@ fn gross_input_splits_correctly() {
 }
 
 #[test]
+fn migrates_v1_database_to_v2() {
+    let path = std::env::temp_dir().join(format!("buchcraft-mig-{}.db", std::process::id()));
+    let _ = std::fs::remove_file(&path);
+    {
+        let conn = rusqlite::Connection::open(&path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+             INSERT INTO meta (key, value) VALUES ('schema_version', '1'), ('company_country', 'DE');
+             CREATE TABLE accounts (number INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, default_tax_key TEXT, active INTEGER NOT NULL DEFAULT 1);
+             INSERT INTO accounts (number, name, kind) VALUES (2000, 'Forderungen', 'asset'), (4000, 'Erloese', 'revenue');
+             CREATE TABLE entries (id INTEGER PRIMARY KEY, entry_date TEXT NOT NULL, kreis TEXT NOT NULL, beleg_nr TEXT NOT NULL, description TEXT NOT NULL, created_at TEXT NOT NULL, reverses_id INTEGER, reversed_by_id INTEGER, UNIQUE (kreis, beleg_nr));
+             INSERT INTO entries (entry_date, kreis, beleg_nr, description, created_at) VALUES ('2026-10-05', 'AR', 'AR-2026-0001', 'alt', '2026-10-05T00:00:00Z');
+             CREATE TABLE lines (id INTEGER PRIMARY KEY, entry_id INTEGER NOT NULL REFERENCES entries(id), account INTEGER NOT NULL REFERENCES accounts(number), amount_cents INTEGER NOT NULL, tax_key TEXT, is_tax INTEGER NOT NULL DEFAULT 0, memo TEXT);
+             INSERT INTO lines (entry_id, account, amount_cents) VALUES (1, 2000, 120000), (1, 4000, -120000);",
+        )
+        .unwrap();
+    }
+    let l = Ledger::open(&path).unwrap();
+    assert_eq!(l.meta("schema_version").unwrap().as_deref(), Some("2"));
+    let e = l.entry(1).unwrap();
+    // Backfilled under the stored DE profile: 8y to end of 2034.
+    assert_eq!(e.retention_until, d(2034, 12, 31));
+    assert!(!e.legal_hold);
+    drop(l);
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+}
+
+#[test]
 fn reopens_file_database() {
     let path = std::env::temp_dir().join(format!("buchcraft-test-{}.db", std::process::id()));
     let _ = std::fs::remove_file(&path);
@@ -400,4 +430,119 @@ fn reopens_file_database() {
     for ext in ["", "-wal", "-shm"] {
         let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
     }
+}
+
+#[test]
+fn retention_expiry_de_8y_and_so_10y() {
+    let mut l = ledger();
+    l.set_company_country("DE").unwrap();
+    let ar = sale(&mut l, d(2026, 10, 5));
+    assert_eq!(ar.retention_until, d(2034, 12, 31));
+    assert!(!ar.legal_hold);
+    // SO rows are book-like: 10y in DE.
+    let so = l
+        .book(&EntryInput {
+            date: d(2026, 3, 2),
+            kreis: Kreis::SO,
+            beleg_nr: None,
+            description: "Abschreibung".into(),
+            lines: vec![line(7000, "100,00", None), line(620, "-100,00", None)],
+        })
+        .unwrap();
+    assert_eq!(so.retention_until, d(2036, 12, 31));
+    // Storno gets its own retention date from the Storno date.
+    let st = l.reverse(ar.id, d(2026, 10, 9), "fix").unwrap();
+    assert_eq!(st.retention_until, d(2034, 12, 31));
+}
+
+#[test]
+fn retention_block_delete_before_expiry() {
+    let mut l = ledger();
+    l.set_company_country("DE").unwrap();
+    let e = sale(&mut l, d(2026, 10, 5));
+    let err = l.try_purge_entry(e.id).unwrap_err();
+    assert!(
+        matches!(&err, BuchError::RetentionLocked { until, .. } if until == "2034-12-31"),
+        "{err}"
+    );
+    // Direct retention date tampering is blocked by the trigger.
+    assert!(l
+        .conn
+        .execute(
+            "UPDATE entries SET retention_until = '2027-01-01' WHERE id = ?1",
+            params![e.id]
+        )
+        .is_err());
+}
+
+#[test]
+fn retention_hold_overrides_expiry() {
+    let mut l = ledger();
+    l.set_company_country("US").unwrap();
+    // 2010 booking under US 3y: expired since 2013-12-31.
+    let old = l
+        .book(&EntryInput {
+            date: d(2010, 1, 15),
+            kreis: Kreis::AR,
+            beleg_nr: None,
+            description: "old".into(),
+            lines: vec![
+                line(2000, "120,00", None),
+                line(4000, "-100,00", Some(TaxKey::U20)),
+            ],
+        })
+        .unwrap();
+    assert_eq!(old.retention_until, d(2013, 12, 31));
+    // Past retention: still never deleted, but NOT retention-locked.
+    assert!(matches!(
+        l.try_purge_entry(old.id).unwrap_err(),
+        BuchError::Invalid(_)
+    ));
+    // A hold re-locks even an expired entry.
+    l.set_legal_hold(old.id, "auditor", "Betriebspruefung 2012-2014")
+        .unwrap();
+    let held = l.retention_status(old.id).unwrap();
+    assert!(held.locked);
+    assert!(held.legal_hold);
+    let hold_err = l.try_purge_entry(old.id).unwrap_err();
+    assert!(
+        matches!(hold_err, BuchError::RetentionLocked { .. }),
+        "{hold_err}"
+    );
+    l.release_legal_hold(old.id, "auditor", "pruefung done")
+        .unwrap();
+    assert!(!l.retention_status(old.id).unwrap().legal_hold);
+}
+
+#[test]
+fn retention_profile_at_uk_us_and_real_estate() {
+    let mut l = ledger();
+    l.set_company_country("AT").unwrap();
+    assert_eq!(
+        l.retention_until_for(d(2026, 5, 1), Kreis::AR, false)
+            .unwrap(),
+        d(2033, 12, 31)
+    );
+    assert_eq!(
+        l.retention_until_for(d(2026, 5, 1), Kreis::AR, true)
+            .unwrap(),
+        d(2048, 12, 31)
+    );
+    l.set_company_country("UK").unwrap();
+    assert_eq!(
+        l.retention_until_for(d(2026, 5, 1), Kreis::ER, false)
+            .unwrap(),
+        d(2032, 12, 31)
+    );
+    l.set_company_country("US").unwrap();
+    assert_eq!(
+        l.retention_until_for(d(2026, 5, 1), Kreis::BK, false)
+            .unwrap(),
+        d(2029, 12, 31)
+    );
+    assert!(l.set_company_country("XX").is_err());
+    // Stats carry the profile and the lock counts.
+    let s = l.stats().unwrap();
+    assert_eq!(s["company_country"], "US");
+    assert_eq!(s["retention"]["locked"], 0);
 }

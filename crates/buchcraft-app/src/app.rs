@@ -1522,6 +1522,7 @@ impl BuchApp {
             docs: &docs,
             dark: self.dark,
             zoom: self.zoom,
+            lang_de: self.locale == Locale::De,
             file: Vec::new(),
             view: Vec::new(),
             middle: Vec::new(),
@@ -1532,6 +1533,9 @@ impl BuchApp {
         }
         if let Some(zoom) = change.zoom {
             self.zoom = zoom;
+        }
+        if let Some(de) = change.lang_de {
+            self.locale = if de { Locale::De } else { Locale::En };
         }
     }
 }

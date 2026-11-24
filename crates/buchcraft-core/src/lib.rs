@@ -62,6 +62,22 @@ pub enum Command {
     EntryShow {
         id: i64,
     },
+    RetentionStatus {
+        id: i64,
+    },
+    RetentionHold {
+        id: i64,
+        actor: String,
+        reason: String,
+    },
+    RetentionRelease {
+        id: i64,
+        actor: String,
+        reason: String,
+    },
+    RetentionProfile {
+        country: Option<String>,
+    },
     Journal {
         from: NaiveDate,
         to: NaiveDate,
@@ -225,6 +241,20 @@ impl Command {
                 reason: s(a, "reason")?.to_string(),
             },
             "buch_entry_show" => Command::EntryShow { id: int(a, "id")? },
+            "buch_retention_status" => Command::RetentionStatus { id: int(a, "id")? },
+            "buch_retention_hold" => Command::RetentionHold {
+                id: int(a, "id")?,
+                actor: s(a, "actor")?.to_string(),
+                reason: s(a, "reason")?.to_string(),
+            },
+            "buch_retention_release" => Command::RetentionRelease {
+                id: int(a, "id")?,
+                actor: s(a, "actor")?.to_string(),
+                reason: s(a, "reason")?.to_string(),
+            },
+            "buch_retention_profile" => Command::RetentionProfile {
+                country: opt_s(a, "country"),
+            },
             "buch_journal" => Command::Journal {
                 from: date(a, "from")?,
                 to: date(a, "to")?,
@@ -329,6 +359,23 @@ pub fn dispatch(ctx: &mut Ctx, cmd: Command) -> Result<Value, String> {
             to_json(&l.reverse(id, date, &reason).map_err(err)?)
         }
         Command::EntryShow { id } => to_json(&l.entry(id).map_err(err)?),
+        Command::RetentionStatus { id } => to_json(&l.retention_status(id).map_err(err)?),
+        Command::RetentionHold { id, actor, reason } => {
+            to_json(&l.set_legal_hold(id, &actor, &reason).map_err(err)?)
+        }
+        Command::RetentionRelease { id, actor, reason } => {
+            to_json(&l.release_legal_hold(id, &actor, &reason).map_err(err)?)
+        }
+        Command::RetentionProfile { country } => match country {
+            Some(c) => {
+                let p = l.set_company_country(&c).map_err(err)?;
+                Ok(json!({ "country": p.as_str() }))
+            }
+            None => {
+                let p = l.company_country().map_err(err)?;
+                Ok(json!({ "country": p.as_str() }))
+            }
+        },
         Command::Journal {
             from,
             to,
@@ -526,6 +573,10 @@ pub fn tools() -> Vec<Value> {
         tool("buch_entry_book_gross", "Book a gross amount in one step: account gets net, engine adds tax, contra gets -gross.", json!({ "date": {"type":"string"}, "kreis": {"type":"string"}, "description": {"type":"string"}, "account": {"type":"integer"}, "contra": {"type":"integer"}, "gross": amount, "gross_cents": {"type":"integer"}, "tax_key": {"type":"string"}, "beleg_nr": {"type":"string"} }), &["date", "kreis", "description", "account", "contra"]),
         tool("buch_entry_reverse", "Storno an entry (the only way to correct a booking).", json!({ "id": {"type":"integer"}, "date": {"type":"string"}, "reason": {"type":"string"} }), &["id", "date", "reason"]),
         tool("buch_entry_show", "Show one entry with its lines.", json!({ "id": {"type":"integer"} }), &["id"]),
+        tool("buch_retention_status", "Retention state of one entry: retain-until date, legal hold, locked flag. Booked rows are never deleted.", json!({ "id": {"type":"integer"} }), &["id"]),
+        tool("buch_retention_hold", "Set a deletion ban on an entry (e.g. open tax audit). Logged in the audit table.", json!({ "id": {"type":"integer"}, "actor": {"type":"string"}, "reason": {"type":"string"} }), &["id", "actor", "reason"]),
+        tool("buch_retention_release", "Release a deletion ban. Logged in the audit table.", json!({ "id": {"type":"integer"}, "actor": {"type":"string"}, "reason": {"type":"string"} }), &["id", "actor", "reason"]),
+        tool("buch_retention_profile", "Get or set the retention country profile (DE 8y/10y, AT 7y, UK 6y, US 3y). Omit country to read.", json!({ "country": {"type":"string","enum":["DE","AT","UK","US"]} }), &[]),
         tool("buch_journal", "Journal for a date range, optionally one Belegkreis.", json!({ "from": {"type":"string"}, "to": {"type":"string"}, "kreis": {"type":"string"}, "limit": {"type":"integer"} }), &["from", "to"]),
         tool("buch_balance", "Saldenliste (debit, credit, balance per account) for a date range.", range, &["from", "to"]),
         tool("buch_account_ledger", "Kontoblatt with opening and running balance.", json!({ "account": {"type":"integer"}, "from": {"type":"string"}, "to": {"type":"string"} }), &["account", "from", "to"]),

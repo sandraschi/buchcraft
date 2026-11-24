@@ -8,6 +8,10 @@
 //! - Booked entries and lines are immutable. Corrections are Storno entries
 //!   (`reverse`) that link both ways.
 //! - Closed months reject bookings and reversals dated inside them.
+//! - Retention (Ticket 1, GoBD/BAO): every entry carries `retention_until`
+//!   (end-of-year + country years) and a `legal_hold` flag. Deletes stay
+//!   blocked forever; `try_purge_entry` reports `RETENTION_LOCKED` while the
+//!   period or a hold applies. Storno entries get their own retention date.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use chrono::{Datelike, NaiveDate, Utc};
@@ -19,9 +23,10 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
-pub const SCHEMA_VERSION: i64 = 1;
+pub const SCHEMA_VERSION: i64 = 2;
 const MAX_LINES: usize = 200;
 const MAX_TEXT: usize = 500;
+const MAX_ACTOR: usize = 120;
 
 #[derive(Debug, thiserror::Error)]
 pub enum BuchError {
@@ -37,6 +42,8 @@ pub enum BuchError {
     Unbalanced { debit: String, credit: String },
     #[error("period {0} is closed")]
     PeriodClosed(String),
+    #[error("RETENTION_LOCKED until {until}: {reason}")]
+    RetentionLocked { until: String, reason: String },
 }
 
 impl From<rusqlite::Error> for BuchError {
@@ -93,6 +100,62 @@ impl Kreis {
     }
 }
 
+/// Retention country profile. DE 8y Belege / 10y SO books, AT 7y
+/// (22y for real-estate-tagged invoices), UK 6y, US 3y baseline.
+/// Stored in `meta.company_country`, default AT for this Austrian app.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RetentionProfile {
+    DE,
+    AT,
+    UK,
+    US,
+}
+
+impl RetentionProfile {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            RetentionProfile::DE => "DE",
+            RetentionProfile::AT => "AT",
+            RetentionProfile::UK => "UK",
+            RetentionProfile::US => "US",
+        }
+    }
+
+    pub fn parse(s: &str) -> Result<RetentionProfile> {
+        match s.trim().to_ascii_uppercase().as_str() {
+            "DE" => Ok(RetentionProfile::DE),
+            "AT" => Ok(RetentionProfile::AT),
+            "UK" | "GB" => Ok(RetentionProfile::UK),
+            "US" => Ok(RetentionProfile::US),
+            other => Err(BuchError::Invalid(format!(
+                "unknown retention profile {other:?} (DE AT UK US)"
+            ))),
+        }
+    }
+
+    /// End-of-year retention date: 31.12 of (entry year + years).
+    pub fn retention_until(
+        self,
+        date: NaiveDate,
+        kreis: Kreis,
+        real_estate: bool,
+    ) -> Result<NaiveDate> {
+        let years: i32 = match (self, kreis) {
+            // DE: SO rows (adjustments, depreciation, closing) are
+            // book-like, kept 10y; all Belegkreise 8y.
+            (RetentionProfile::DE, Kreis::SO) => 10,
+            (RetentionProfile::DE, _) => 8,
+            // AT: 22y for real-estate-tagged invoices (BAO rule).
+            (RetentionProfile::AT, _) if real_estate => 22,
+            (RetentionProfile::AT, _) => 7,
+            (RetentionProfile::UK, _) => 6,
+            (RetentionProfile::US, _) => 3,
+        };
+        NaiveDate::from_ymd_opt(date.year() + years, 12, 31)
+            .ok_or_else(|| BuchError::Invalid(format!("retention year out of range for {date}")))
+    }
+}
+
 /// A line as the caller books it. `amount` is signed: positive = Soll (debit),
 /// negative = Haben (credit). With a tax key, `amount` is the NET amount.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -146,7 +209,21 @@ pub struct Entry {
     pub created_at: String,
     pub reverses_id: Option<i64>,
     pub reversed_by_id: Option<i64>,
+    pub retention_until: NaiveDate,
+    pub legal_hold: bool,
     pub lines: Vec<Line>,
+}
+
+/// Retention state of one entry for the status tool and the app lock icon.
+#[derive(Debug, Clone, Serialize)]
+pub struct RetentionStatus {
+    pub entry_id: i64,
+    pub beleg_nr: String,
+    pub retention_until: NaiveDate,
+    pub retention_until_str: String,
+    pub legal_hold: bool,
+    pub locked: bool,
+    pub reason: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -260,6 +337,9 @@ CREATE TABLE IF NOT EXISTS entries (
     created_at TEXT NOT NULL,
     reverses_id INTEGER REFERENCES entries(id),
     reversed_by_id INTEGER REFERENCES entries(id),
+    retention_until TEXT NOT NULL DEFAULT '2099-12-31',
+    legal_hold INTEGER NOT NULL DEFAULT 0 CHECK (legal_hold IN (0, 1)),
+    origin_hash TEXT,
     UNIQUE (kreis, beleg_nr)
 );
 CREATE TABLE IF NOT EXISTS lines (
@@ -298,6 +378,18 @@ CREATE TABLE IF NOT EXISTS drafts (
     status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','booked','discarded')),
     entry_id INTEGER REFERENCES entries(id)
 );
+CREATE TABLE IF NOT EXISTS retention_events (
+    id INTEGER PRIMARY KEY,
+    ts TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    event TEXT NOT NULL,
+    entry_id INTEGER REFERENCES entries(id),
+    reason TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS retention_events_immutable_u BEFORE UPDATE ON retention_events
+BEGIN SELECT RAISE(ABORT, 'retention events are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS retention_events_immutable_d BEFORE DELETE ON retention_events
+BEGIN SELECT RAISE(ABORT, 'retention events are append-only'); END;
 CREATE TRIGGER IF NOT EXISTS lines_immutable_u BEFORE UPDATE ON lines
 BEGIN SELECT RAISE(ABORT, 'booked lines are immutable; use entry_reverse'); END;
 CREATE TRIGGER IF NOT EXISTS lines_immutable_d BEFORE DELETE ON lines
@@ -308,7 +400,8 @@ CREATE TRIGGER IF NOT EXISTS entries_immutable_u BEFORE UPDATE ON entries
 WHEN NEW.entry_date IS NOT OLD.entry_date OR NEW.kreis IS NOT OLD.kreis
   OR NEW.beleg_nr IS NOT OLD.beleg_nr OR NEW.description IS NOT OLD.description
   OR NEW.reverses_id IS NOT OLD.reverses_id OR OLD.reversed_by_id IS NOT NULL
-BEGIN SELECT RAISE(ABORT, 'booked entries are immutable; only a single Storno link may be added'); END;
+  OR NEW.retention_until IS NOT OLD.retention_until
+BEGIN SELECT RAISE(ABORT, 'booked entries are immutable; only a single Storno link or a legal hold may be added'); END;
 "#;
 
 fn d2s(d: NaiveDate) -> String {
@@ -468,6 +561,9 @@ impl Ledger {
                 )?;
             }
             Some(v) if v == SCHEMA_VERSION.to_string() => {}
+            Some("1") => {
+                Self::migrate_v1_to_v2(&conn)?;
+            }
             Some(v) => {
                 return Err(BuchError::Db(format!(
                     "database schema {v} is newer than this build ({SCHEMA_VERSION})"
@@ -475,6 +571,94 @@ impl Ledger {
             }
         }
         Ok(Ledger { conn })
+    }
+
+    fn has_column(conn: &Connection, table: &str, column: &str) -> Result<bool> {
+        let mut stmt = conn.prepare(&format!("PRAGMA table_info({table})"))?;
+        let names = stmt.query_map([], |r| r.get::<_, String>(1))?;
+        for name in names {
+            if name? == column {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn profile_of_conn(conn: &Connection) -> Result<RetentionProfile> {
+        let v: Option<String> = conn
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'company_country'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        match v.as_deref() {
+            None => Ok(RetentionProfile::AT),
+            Some(s) => RetentionProfile::parse(s),
+        }
+    }
+
+    fn migrate_v1_to_v2(conn: &Connection) -> Result<()> {
+        if !Self::has_column(conn, "entries", "retention_until")? {
+            conn.execute(
+                "ALTER TABLE entries ADD COLUMN retention_until TEXT NOT NULL DEFAULT '2099-12-31'",
+                [],
+            )?;
+        }
+        if !Self::has_column(conn, "entries", "legal_hold")? {
+            conn.execute(
+                "ALTER TABLE entries ADD COLUMN legal_hold INTEGER NOT NULL DEFAULT 0",
+                [],
+            )?;
+        }
+        if !Self::has_column(conn, "entries", "origin_hash")? {
+            conn.execute("ALTER TABLE entries ADD COLUMN origin_hash TEXT", [])?;
+        }
+        conn.execute_batch(
+            "CREATE TABLE IF NOT EXISTS retention_events (
+                id INTEGER PRIMARY KEY,
+                ts TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                event TEXT NOT NULL,
+                entry_id INTEGER REFERENCES entries(id),
+                reason TEXT NOT NULL
+            );
+            CREATE TRIGGER IF NOT EXISTS retention_events_immutable_u BEFORE UPDATE ON retention_events
+            BEGIN SELECT RAISE(ABORT, 'retention events are append-only'); END;
+            CREATE TRIGGER IF NOT EXISTS retention_events_immutable_d BEFORE DELETE ON retention_events
+            BEGIN SELECT RAISE(ABORT, 'retention events are append-only'); END;
+            DROP TRIGGER IF EXISTS entries_immutable_u;",
+        )?;
+        // Backfill retention dates with the stored profile (default AT).
+        // Runs before the new immutability trigger is installed, so the
+        // one-time backfill is not mistaken for tampering.
+        let profile = Self::profile_of_conn(conn)?;
+        let mut stmt = conn.prepare("SELECT id, entry_date, kreis FROM entries")?;
+        let rows: Vec<(i64, String, String)> = stmt
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        for (id, date_s, kreis_s) in rows {
+            let date = s2d(&date_s)?;
+            let kreis = Kreis::parse(&kreis_s)?;
+            let until = profile.retention_until(date, kreis, false)?;
+            conn.execute(
+                "UPDATE entries SET retention_until = ?1 WHERE id = ?2",
+                params![d2s(until), id],
+            )?;
+        }
+        conn.execute_batch(
+            "CREATE TRIGGER entries_immutable_u BEFORE UPDATE ON entries
+            WHEN NEW.entry_date IS NOT OLD.entry_date OR NEW.kreis IS NOT OLD.kreis
+              OR NEW.beleg_nr IS NOT OLD.beleg_nr OR NEW.description IS NOT OLD.description
+              OR NEW.reverses_id IS NOT OLD.reverses_id OR OLD.reversed_by_id IS NOT NULL
+              OR NEW.retention_until IS NOT OLD.retention_until
+            BEGIN SELECT RAISE(ABORT, 'booked entries are immutable; only a single Storno link or a legal hold may be added'); END;",
+        )?;
+        conn.execute(
+            "INSERT INTO meta (key, value) VALUES ('schema_version', ?1) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            params![SCHEMA_VERSION.to_string()],
+        )?;
+        Ok(())
     }
 
     pub fn meta(&self, key: &str) -> Result<Option<String>> {
@@ -506,6 +690,58 @@ impl Ledger {
                 .map_err(|_| BuchError::Db(format!("bad bank_account meta {v:?}"))),
             None => Ok(2800),
         }
+    }
+
+    /// Retention country profile (default AT for this Austrian app).
+    pub fn company_country(&self) -> Result<RetentionProfile> {
+        match self.meta("company_country")? {
+            None => Ok(RetentionProfile::AT),
+            Some(s) => RetentionProfile::parse(&s),
+        }
+    }
+
+    pub fn set_company_country(&mut self, code: &str) -> Result<RetentionProfile> {
+        let p = RetentionProfile::parse(code)?;
+        self.set_meta("company_country", p.as_str())?;
+        Ok(p)
+    }
+
+    /// Retention end date for a booking under the current profile.
+    /// Pass `real_estate = true` for AT Grundstueck invoices (22y BAO rule).
+    pub fn retention_until_for(
+        &self,
+        date: NaiveDate,
+        kreis: Kreis,
+        real_estate: bool,
+    ) -> Result<NaiveDate> {
+        self.company_country()?
+            .retention_until(date, kreis, real_estate)
+    }
+
+    fn log_retention(
+        &self,
+        actor: &str,
+        event: &str,
+        entry_id: Option<i64>,
+        reason: &str,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO retention_events (ts, actor, event, entry_id, reason) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![Utc::now().to_rfc3339(), actor, event, entry_id, reason],
+        )?;
+        Ok(())
+    }
+
+    fn check_actor_reason(actor: &str, reason: &str) -> Result<()> {
+        if actor.trim().is_empty() {
+            return Err(BuchError::Invalid("actor is empty".into()));
+        }
+        if actor.chars().count() > MAX_ACTOR {
+            return Err(BuchError::Invalid(format!(
+                "actor longer than {MAX_ACTOR} characters"
+            )));
+        }
+        check_text("reason", reason)
     }
 
     // ---------- accounts ----------
@@ -719,9 +955,21 @@ impl Ledger {
             }
             None => Self::next_beleg(tx, input.kreis, input.date)?,
         };
+        let profile: RetentionProfile = tx
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'company_country'",
+                [],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?
+            .as_deref()
+            .map(RetentionProfile::parse)
+            .transpose()?
+            .unwrap_or(RetentionProfile::AT);
+        let retention_until = profile.retention_until(input.date, input.kreis, false)?;
         tx.execute(
-            "INSERT INTO entries (entry_date, kreis, beleg_nr, description, created_at, reverses_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            params![d2s(input.date), input.kreis.as_str(), beleg, input.description.trim(), Utc::now().to_rfc3339(), reverses],
+            "INSERT INTO entries (entry_date, kreis, beleg_nr, description, created_at, reverses_id, retention_until, legal_hold) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0)",
+            params![d2s(input.date), input.kreis.as_str(), beleg, input.description.trim(), Utc::now().to_rfc3339(), reverses, d2s(retention_until)],
         )
         .map_err(|e| match e {
             rusqlite::Error::SqliteFailure(f, _) if f.code == rusqlite::ErrorCode::ConstraintViolation => {
@@ -891,13 +1139,24 @@ impl Ledger {
         let row = self
             .conn
             .query_row(
-                "SELECT id, entry_date, kreis, beleg_nr, description, created_at, reverses_id, reversed_by_id FROM entries WHERE id = ?1",
+                "SELECT id, entry_date, kreis, beleg_nr, description, created_at, reverses_id, reversed_by_id, retention_until, legal_hold FROM entries WHERE id = ?1",
                 params![id],
-                |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?, r.get::<_, String>(4)?, r.get::<_, String>(5)?, r.get::<_, Option<i64>>(6)?, r.get::<_, Option<i64>>(7)?)),
+                |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?, r.get::<_, String>(4)?, r.get::<_, String>(5)?, r.get::<_, Option<i64>>(6)?, r.get::<_, Option<i64>>(7)?, r.get::<_, String>(8)?, r.get::<_, i64>(9)?)),
             )
             .optional()?
             .ok_or_else(|| BuchError::NotFound(format!("entry {id}")))?;
-        let (id, date, kreis, beleg_nr, description, created_at, reverses_id, reversed_by_id) = row;
+        let (
+            id,
+            date,
+            kreis,
+            beleg_nr,
+            description,
+            created_at,
+            reverses_id,
+            reversed_by_id,
+            retention_until,
+            legal_hold,
+        ) = row;
         Ok(Entry {
             id,
             date: s2d(&date)?,
@@ -907,6 +1166,8 @@ impl Ledger {
             created_at,
             reverses_id,
             reversed_by_id,
+            retention_until: s2d(&retention_until)?,
+            legal_hold: legal_hold != 0,
             lines: self.lines_of(id)?,
         })
     }
@@ -1322,6 +1583,113 @@ impl Ledger {
         Ok(())
     }
 
+    // ---------- retention (Ticket 1) ----------
+
+    pub fn set_legal_hold(
+        &mut self,
+        id: i64,
+        actor: &str,
+        reason: &str,
+    ) -> Result<RetentionStatus> {
+        Self::check_actor_reason(actor, reason)?;
+        self.entry(id)?;
+        self.conn.execute(
+            "UPDATE entries SET legal_hold = 1 WHERE id = ?1",
+            params![id],
+        )?;
+        self.log_retention(actor.trim(), "hold", Some(id), reason.trim())?;
+        self.retention_status(id)
+    }
+
+    pub fn release_legal_hold(
+        &mut self,
+        id: i64,
+        actor: &str,
+        reason: &str,
+    ) -> Result<RetentionStatus> {
+        Self::check_actor_reason(actor, reason)?;
+        self.entry(id)?;
+        self.conn.execute(
+            "UPDATE entries SET legal_hold = 0 WHERE id = ?1",
+            params![id],
+        )?;
+        self.log_retention(actor.trim(), "release", Some(id), reason.trim())?;
+        self.retention_status(id)
+    }
+
+    pub fn retention_status(&self, id: i64) -> Result<RetentionStatus> {
+        let e = self.entry(id)?;
+        Ok(Self::status_of(&e))
+    }
+
+    fn status_of(e: &Entry) -> RetentionStatus {
+        let today = Utc::now().date_naive();
+        let locked = e.legal_hold || today <= e.retention_until;
+        let reason = if e.legal_hold {
+            format!("legal hold active; locked until {}", d2s(e.retention_until))
+        } else if locked {
+            format!("retention runs until {}", d2s(e.retention_until))
+        } else {
+            "retention expired; booked rows are still never deleted".to_string()
+        };
+        RetentionStatus {
+            entry_id: e.id,
+            beleg_nr: e.beleg_nr.clone(),
+            retention_until: e.retention_until,
+            retention_until_str: d2s(e.retention_until),
+            legal_hold: e.legal_hold,
+            locked,
+            reason,
+        }
+    }
+
+    /// Refuse any purge while retention runs or a hold is set.
+    /// Booked rows are never deleted at all; after expiry this still
+    /// refuses with an `Invalid` error so the audit trail survives.
+    pub fn try_purge_entry(&self, id: i64) -> Result<()> {
+        let e = self.entry(id)?;
+        if e.legal_hold {
+            return Err(BuchError::RetentionLocked {
+                until: d2s(e.retention_until),
+                reason: format!("entry {} is under legal hold", e.id),
+            });
+        }
+        let today = Utc::now().date_naive();
+        if today <= e.retention_until {
+            return Err(BuchError::RetentionLocked {
+                until: d2s(e.retention_until),
+                reason: format!("entry {} is retained", e.id),
+            });
+        }
+        Err(BuchError::Invalid(format!(
+            "entry {} is past retention but booked rows are never deleted; use entry_reverse for corrections",
+            e.id
+        )))
+    }
+
+    pub fn retention_counts(&self) -> Result<serde_json::Value> {
+        let locked: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM entries WHERE legal_hold = 1 OR date('now') <= retention_until",
+            [],
+            |r| r.get(0),
+        )?;
+        let holds: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM entries WHERE legal_hold = 1",
+            [],
+            |r| r.get(0),
+        )?;
+        let expired: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM entries WHERE legal_hold = 0 AND retention_until < date('now')",
+            [],
+            |r| r.get(0),
+        )?;
+        Ok(serde_json::json!({
+            "locked": locked,
+            "legal_holds": holds,
+            "expired_not_deleted": expired,
+        }))
+    }
+
     /// Earliest and latest entry date, if any entries exist.
     pub fn entry_date_span(&self) -> Result<Option<(NaiveDate, NaiveDate)>> {
         let row: (Option<String>, Option<String>) = self.conn.query_row(
@@ -1338,6 +1706,9 @@ impl Ledger {
     /// Counts for the status tool.
     pub fn stats(&self) -> Result<serde_json::Value> {
         let q = |sql: &str| -> Result<i64> { Ok(self.conn.query_row(sql, [], |r| r.get(0))?) };
+        let retention = self.retention_counts().unwrap_or(serde_json::json!({
+            "locked": 0, "legal_holds": 0, "expired_not_deleted": 0
+        }));
         Ok(serde_json::json!({
             "accounts": q("SELECT COUNT(*) FROM accounts")?,
             "entries": q("SELECT COUNT(*) FROM entries")?,
@@ -1346,6 +1717,8 @@ impl Ledger {
             "drafts_open": q("SELECT COUNT(*) FROM drafts WHERE status = 'open'")?,
             "closed_periods": self.closed_periods()?,
             "demo": self.is_demo()?,
+            "company_country": self.company_country().map(|p| p.as_str().to_string()).unwrap_or("AT".to_string()),
+            "retention": retention,
         }))
     }
 }
