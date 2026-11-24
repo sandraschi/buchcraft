@@ -34,7 +34,6 @@ Austrian double-entry bookkeeping (Einnahmen-Ausgaben is not the model; this is 
 
 ## Gaps (honest)
 
-- Retention GUI surface not built: no lock icon or retention view in the egui app (status/hold/release exist on CLI + MCP only).
 - DATEV handoff not built (Ticket 2): no DATEVcsv/SKR03-04 export, USt-VA worksheet only as U30 pre-fill.
 - Original-format e-invoice vault not built (Ticket 3): no byte-identical XRechnung/ZUGFeRD archive with hash verify.
 - Verfahrensdokumentation generator + Z1/Z2/Z3 audit bundle not built (Ticket 4).

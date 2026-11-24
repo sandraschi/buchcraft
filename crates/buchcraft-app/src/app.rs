@@ -232,6 +232,16 @@ enum Action {
     DiscardDraft(i64),
     DrainInbox,
     ClosePeriod(String),
+    SetHold {
+        id: i64,
+        actor: String,
+        reason: String,
+    },
+    ReleaseHold {
+        id: i64,
+        actor: String,
+        reason: String,
+    },
 }
 
 /// Screenshot mode: render, capture one frame to PNG, close.
@@ -279,6 +289,7 @@ pub struct BuchApp {
     status_err: bool,
     bank_pick: HashMap<i64, (Option<u32>, Option<TaxKey>)>,
     storno: Option<(i64, String)>,
+    hold: Option<(i64, String, String)>,
     form: NewEntryForm,
     ledger_account: u32,
     import_path: String,
@@ -314,6 +325,7 @@ impl BuchApp {
             status_err: false,
             bank_pick: HashMap::new(),
             storno: None,
+            hold: None,
             form: NewEntryForm {
                 date: format_date_de(today),
                 kreis: Kreis::ER,
@@ -532,6 +544,24 @@ impl BuchApp {
                         )
                     })
             }
+            Action::SetHold { id, actor, reason } => self
+                .exec(Command::RetentionHold { id, actor, reason })
+                .map(|v| {
+                    format!(
+                        "{} {}",
+                        if de { "Sperre" } else { "Hold" },
+                        v["beleg_nr"].as_str().unwrap_or("")
+                    )
+                }),
+            Action::ReleaseHold { id, actor, reason } => self
+                .exec(Command::RetentionRelease { id, actor, reason })
+                .map(|v| {
+                    format!(
+                        "{} {}",
+                        if de { "Freigegeben" } else { "Released" },
+                        v["beleg_nr"].as_str().unwrap_or("")
+                    )
+                }),
         };
         match result {
             Ok(msg) => self.ok(msg),
@@ -1050,6 +1080,9 @@ impl BuchApp {
                     if e.reversed_by_id.is_some() {
                         head.push_str(self.t("   [storniert]", "   [reversed]"));
                     }
+                    if e.legal_hold {
+                        head.push_str(self.t("   [Sperre]", "   [hold]"));
+                    }
                     egui::CollapsingHeader::new(RichText::new(head).monospace())
                         .id_salt(("entry", e.id))
                         .show(ui, |ui| {
@@ -1109,6 +1142,94 @@ impl BuchApp {
                                 }
                                 if start {
                                     self.storno = Some((e.id, String::new()));
+                                }
+                            }
+                            // Retention: always visible, hold/release behind one dialog.
+                            {
+                                let date_str = if self.locale == Locale::De {
+                                    format_date_de(e.retention_until)
+                                } else {
+                                    e.retention_until.to_string()
+                                };
+                                ui.label(format!(
+                                    "{} {date_str}",
+                                    self.t("Aufbewahrung bis", "Retained until")
+                                ));
+                                if e.legal_hold {
+                                    ui.label(self.t(
+                                        "Löschsperre aktiv (GoBD/BAO)",
+                                        "Legal hold active (GoBD/BAO)",
+                                    ));
+                                }
+                                let l_actor = self.t("Name:", "Name:");
+                                let l_reason = self.t("Grund:", "Reason:");
+                                let l_hold = self.t("Sperren", "Hold");
+                                let l_release = self.t("Freigeben", "Release");
+                                let l_start = if e.legal_hold {
+                                    self.t("Freigeben...", "Release...")
+                                } else {
+                                    self.t("Sperren...", "Hold...")
+                                };
+                                let mut done_with: Option<(String, String, bool)> = None;
+                                let mut start = false;
+                                match &mut self.hold {
+                                    Some((id, actor, reason)) if *id == e.id => {
+                                        ui.horizontal(|ui| {
+                                            ui.label(l_actor);
+                                            ui.add(
+                                                egui::TextEdit::singleline(actor)
+                                                    .desired_width(140.0),
+                                            );
+                                        });
+                                        ui.horizontal(|ui| {
+                                            ui.label(l_reason);
+                                            ui.add(
+                                                egui::TextEdit::singleline(reason)
+                                                    .desired_width(260.0),
+                                            );
+                                            let ready = !actor.trim().is_empty()
+                                                && !reason.trim().is_empty();
+                                            if ui
+                                                .add_enabled(
+                                                    ready,
+                                                    egui::Button::new(if e.legal_hold {
+                                                        l_release
+                                                    } else {
+                                                        l_hold
+                                                    }),
+                                                )
+                                                .clicked()
+                                            {
+                                                done_with = Some((
+                                                    actor.trim().to_string(),
+                                                    reason.trim().to_string(),
+                                                    e.legal_hold,
+                                                ));
+                                            }
+                                        });
+                                    }
+                                    _ => {
+                                        start = ui.button(l_start).clicked();
+                                    }
+                                }
+                                if let Some((actor, reason, was_held)) = done_with {
+                                    self.hold = None;
+                                    self.pending.push(if was_held {
+                                        Action::ReleaseHold {
+                                            id: e.id,
+                                            actor,
+                                            reason,
+                                        }
+                                    } else {
+                                        Action::SetHold {
+                                            id: e.id,
+                                            actor,
+                                            reason,
+                                        }
+                                    });
+                                }
+                                if start {
+                                    self.hold = Some((e.id, String::new(), String::new()));
                                 }
                             }
                         });
@@ -1759,6 +1880,34 @@ mod tests {
         a.reload();
         assert!(!a.status_err, "{}", a.status);
         assert_eq!(a.data.bank.len(), 1);
+    }
+
+    #[test]
+    fn hold_and_release_through_actions() {
+        let mut a = app();
+        a.apply(Action::Demo);
+        assert!(!a.status_err, "{}", a.status);
+        a.reload();
+        let id = a.data.journal.first().map(|e| e.id).unwrap();
+        a.apply(Action::SetHold {
+            id,
+            actor: "auditor".into(),
+            reason: "Bp 2026".into(),
+        });
+        assert!(!a.status_err, "{}", a.status);
+        a.reload();
+        let held = a.data.journal.iter().find(|e| e.id == id).unwrap();
+        assert!(held.legal_hold);
+        a.apply(Action::ReleaseHold {
+            id,
+            actor: "auditor".into(),
+            reason: "done".into(),
+        });
+        assert!(!a.status_err, "{}", a.status);
+        a.reload();
+        let freed = a.data.journal.iter().find(|e| e.id == id).unwrap();
+        assert!(!freed.legal_hold);
+        assert!(freed.retention_until > chrono::NaiveDate::from_ymd_opt(2030, 1, 1).unwrap());
     }
 
     #[test]
