@@ -6,6 +6,10 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[lib]
+name = "buchcraft_app"
+path = "src/lib.rs"
+
 [[bin]]
 name = "buchcraft-app"
 path = "src/main.rs"

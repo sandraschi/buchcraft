@@ -600,7 +600,7 @@ impl BuchApp {
             || self.t("Konto...", "Account...").to_string(),
             |n| self.account_label(n),
         );
-        egui::ComboBox::from_id_salt(id)
+        let resp = egui::ComboBox::from_id_salt(id)
             .selected_text(text)
             .width(width)
             .show_ui(ui, |ui| {
@@ -616,7 +616,15 @@ impl BuchApp {
                         changed = true;
                     }
                 }
-            });
+            })
+            .response;
+        resp.widget_info(|| {
+            egui::WidgetInfo::labeled(
+                egui::Role::ComboBox,
+                ui.is_enabled(),
+                self.t("Konto", "Account"),
+            )
+        });
         changed
     }
 
@@ -886,14 +894,22 @@ impl BuchApp {
                                     .and_then(|n| self.data.accounts.iter().find(|a| a.number == n))
                                     .and_then(|a| a.default_tax_key);
                             }
-                            egui::ComboBox::from_id_salt(("bank_tax", t.id))
+                            let tax_resp = egui::ComboBox::from_id_salt(("bank_tax", t.id))
                                 .selected_text(tax_label(pick.1))
                                 .width(70.0)
                                 .show_ui(ui, |ui| {
                                     for c in TAX_CHOICES {
                                         ui.selectable_value(&mut pick.1, c, tax_label(c));
                                     }
-                                });
+                                })
+                                .response;
+                            tax_resp.widget_info(|| {
+                                egui::WidgetInfo::labeled(
+                                    egui::Role::ComboBox,
+                                    ui.is_enabled(),
+                                    self.t("Steuer", "Tax key"),
+                                )
+                            });
                             self.bank_pick.insert(t.id, pick);
                             if ui
                                 .add_enabled(
@@ -929,8 +945,9 @@ impl BuchApp {
             .num_columns(2)
             .spacing([12.0, 8.0])
             .show(ui, |ui| {
-                ui.label(self.t("Datum", "Date"));
-                ui.add(egui::TextEdit::singleline(&mut self.form.date).desired_width(120.0));
+                let date_lbl = ui.label(self.t("Datum", "Date"));
+                ui.add(egui::TextEdit::singleline(&mut self.form.date).desired_width(120.0))
+                    .labelled_by(date_lbl.id);
                 ui.end_row();
                 ui.label(self.t("Belegkreis", "Document cycle"));
                 ui.horizontal(|ui| {
@@ -939,8 +956,9 @@ impl BuchApp {
                     }
                 });
                 ui.end_row();
-                ui.label(self.t("Text", "Description"));
-                ui.add(egui::TextEdit::singleline(&mut self.form.description).desired_width(360.0));
+                let desc_lbl = ui.label(self.t("Text", "Description"));
+                ui.add(egui::TextEdit::singleline(&mut self.form.description).desired_width(360.0))
+                    .labelled_by(desc_lbl.id);
                 ui.end_row();
                 ui.label(self.t("Konto", "Account"));
                 if self.account_combo(ui, "form_account", &mut account, 300.0) {
@@ -959,14 +977,16 @@ impl BuchApp {
                         .hint_text("1.200,00"),
                 );
                 ui.end_row();
-                ui.label(self.t("Steuer", "Tax key"));
+                let tax_lbl = ui.label(self.t("Steuer", "Tax key"));
                 egui::ComboBox::from_id_salt("form_tax")
                     .selected_text(tax_label(self.form.tax))
                     .show_ui(ui, |ui| {
                         for c in TAX_CHOICES {
                             ui.selectable_value(&mut self.form.tax, c, tax_label(c));
                         }
-                    });
+                    })
+                    .response
+                    .labelled_by(tax_lbl.id);
                 ui.end_row();
             });
         self.form.account = account;
@@ -1571,11 +1591,30 @@ fn crisp_light_visuals() -> egui::Visuals {
 
 impl eframe::App for BuchApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.render_body(ui, true);
+    }
+}
+
+impl BuchApp {
+    pub fn set_view(&mut self, view: View) {
+        self.view = view;
+    }
+
+    pub fn set_lang_de(&mut self, de: bool) {
+        self.locale = if de { Locale::De } else { Locale::En };
+    }
+
+    pub fn render_embedded(&mut self, ui: &mut egui::Ui) {
+        self.dark = ui.visuals().dark_mode;
+        self.render_body(ui, false);
+    }
+
+    fn render_body(&mut self, ui: &mut egui::Ui, standalone: bool) {
         self.frame += 1;
         if ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::J)) {
             self.chat.open = !self.chat.open;
         }
-        if self.chat.busy || self.settings.scanning || self.settings.testing {
+        if standalone && (self.chat.busy || self.settings.scanning || self.settings.testing) {
             ui.ctx().request_repaint();
         }
         let active_view_label = self.view.label(self.locale);
@@ -1595,13 +1634,14 @@ impl eframe::App for BuchApp {
         if self.dirty {
             self.reload();
         }
-        ui.ctx().set_visuals(if self.dark {
-            harsh_visuals()
-        } else {
-            crisp_light_visuals()
-        });
-
-        self.paint_menu(ui);
+        if standalone {
+            ui.ctx().set_visuals(if self.dark {
+                harsh_visuals()
+            } else {
+                crisp_light_visuals()
+            });
+            self.paint_menu(ui);
+        }
         egui::Panel::top("buch_top").show(ui, |ui| {
             ui.add_space(4.0);
             self.top_bar(ui);
@@ -1629,9 +1669,11 @@ impl eframe::App for BuchApp {
                 });
             });
         });
-        egui::Panel::left("buch_nav")
-            .min_size(190.0)
-            .show(ui, |ui| self.nav(ui));
+        if standalone {
+            egui::Panel::left("buch_nav")
+                .min_size(190.0)
+                .show(ui, |ui| self.nav(ui));
+        }
         if self.chat.open {
             let max_w = if self.chat.maximized { 760.0 } else { 480.0 };
             let default_w = if self.chat.maximized { 620.0 } else { 360.0 };
@@ -1666,7 +1708,9 @@ impl eframe::App for BuchApp {
         for a in actions {
             self.apply(a);
         }
-        self.handle_screenshot(ui);
+        if standalone {
+            self.handle_screenshot(ui);
+        }
     }
 }
 

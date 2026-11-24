@@ -5,11 +5,7 @@
 //! save one PNG, exit).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-mod app;
-mod chat_dock;
-mod settings_view;
-
-use app::{BuchApp, MonthSel, Shot, View};
+use buchcraft_app::{default_db, BuchApp, MonthSel, Shot, View};
 use buchcraft_core::{dispatch, Command, Confinement, Ctx};
 use buchcraft_store::Ledger;
 use craft_biz::bus::Bus;
@@ -46,18 +42,6 @@ fn parse_args() -> Result<Args, String> {
         }
     }
     Ok(a)
-}
-
-fn default_db() -> PathBuf {
-    if let Ok(p) = std::env::var("BUCHCRAFT_DB") {
-        if !p.trim().is_empty() {
-            return PathBuf::from(p);
-        }
-    }
-    let base = std::env::var("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("."));
-    base.join("buchcraft").join("buchcraft.db")
 }
 
 fn main() -> ExitCode {
