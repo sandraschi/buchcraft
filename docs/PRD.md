@@ -17,14 +17,15 @@ Austrian double-entry bookkeeping (Einnahmen-Ausgaben is not the model; this is 
 3. Produce U30 figures, Saldenliste and Kontoblatt at month end.
 4. Accept bookings proposed by other craft apps (AfA from assetcraft) as drafts.
 
-## Today (v0.2.0 + retention Ticket 1)
+## Today (v0.2.1 + retention Ticket 1 + embeddable app lib)
 
-- Ledger on SQLite WAL with immutability triggers; entries balance to the cent; the engine writes all tax lines; Storno with two-way links; month close.
-- Retention lock: `retention_until` per entry (DE 8y/10y, AT 7y/22y, UK 6y, US 3y via `company_country`), `legal_hold` with append-only audit table, `RETENTION_LOCKED` errors; 4 MCP tools + `retention` CLI verbs.
+- Ledger on SQLite WAL (`rusqlite 0.43`) with immutability triggers; entries balance to the cent; the engine writes all tax lines; Storno with two-way links; month close.
+- Retention lock: `retention_until` per entry (DE 8y/10y, AT 7y/22y, UK 6y, US 3y via `company_country`), `legal_hold` with append-only audit table, `RETENTION_LOCKED` errors; 4 MCP tools + `retention` CLI verbs + GUI hold/release dialog.
 - EKR seed chart with tax keys (V20/V10/V13/U20/U10/U13/IG) and U30 Kennzahlen.
 - Bank CSV import (Erste George layouts), dedup, booking of bank lines.
 - Drafts inbox fed by the craft-biz bus (`asset.depreciation_due`), verified end to end with assetcraft.
-- 22 MCP tools ([TOOLS.md](TOOLS.md), generated and test-checked), CLI, egui app with 8 views (De/En, light/dark, screenshot mode).
+- 27 MCP tools ([TOOLS.md](TOOLS.md), generated and test-checked, including `buch_skill_read`), CLI, egui app with 8 views + File/Edit/View/Window/Help menu bar (De/En, light/dark, screenshot mode) and embeddable `buchcraft-app` library for SMBCraft.
+- Shipped release `v0.2.1` on GitHub with NSIS installer (`buchcraft-0.2.1-setup.exe`), portable zip, plain binaries, `.mcpb` bundle, and `SHA256SUMS.txt`.
 
 ## Boundaries
 
@@ -40,7 +41,7 @@ Austrian double-entry bookkeeping (Einnahmen-Ausgaben is not the model; this is 
 - Bank CSV aliases not verified against a real George export.
 - EKR seed account numbers need a Steuerberater check.
 - CAMT.053 import not built.
-- No golden-snapshot GUI tests, no democraft recipes, no installer yet.
+- No golden-snapshot GUI tests or democraft recipes yet.
 - Synthetic data only.
 
 ## Next

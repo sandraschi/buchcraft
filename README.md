@@ -45,8 +45,10 @@ Installs the Windows app and the CLI (Start Menu shortcut, CLI on the user PATH)
 | U30 pre-fill (KZ 000/006/022/029/060/065/070/072/095) | Real computation from booked entries. Not a filing. |
 | Bank CSV import | Real parser with German/English header aliases, dedup on re-import. **Not yet verified against a real George export.** |
 | Drafts from other craft apps (bus) | Real for `asset.depreciation_due`, verified end to end with assetcraft (`afa --emit` -> draft -> approve -> booked). Drafts book only on approval. |
+| Retention lock & legal hold (GoBD/BAO) | Real. Per-entry `retention_until` (DE 8y/10y, AT 7y/22y, UK 6y, US 3y), append-only legal hold audit table, `RETENTION_LOCKED` guards, journal `[Sperre]`/`[hold]` dialog. |
 | Demo company | Labelled demo (`demo: true` everywhere), only on an empty ledger. |
-| Desktop app (egui) | Real: overview with KPIs and 6-month chart, bank inbox (pick account + tax key, book), gross booking form with live net/tax preview, journal with Storno, Saldenliste, Kontoblatt, U30 with month close, drafts. De/En, light/dark. No egui_kittest golden snapshots yet. |
+| Desktop app (egui) + embeddable lib | Real: overview with KPIs and 6-month chart, bank inbox (pick account + tax key, book), gross booking form with live net/tax preview, journal with Storno and retention hold/release dialog, Saldenliste, Kontoblatt, U30 with month close, drafts, File/Edit/View/Window/Help menu bar. De/En, light/dark. Also exposes `buchcraft-app` as an embeddable library for SMBCraft. No egui_kittest golden snapshots yet. |
+| Packaging & distribution | Real: NSIS installer (`buchcraft-0.2.1-setup.exe`), portable zip, plain binaries (`buchcraft-app.exe`, `buchcraft.exe`), `.mcpb` bundle (`buchcraft-v0.2.1.mcpb`), and `SHA256SUMS.txt` published in GitHub Releases (`v0.2.1`). |
 
 ## Desktop app
 
@@ -101,7 +103,7 @@ Add `--json` to any verb for machine output. Default database:
 ```
 
 File tools (`buch_bank_import`, `buch_export_csv`) only work inside
-`--allow-path` directories in MCP mode. 22 tools, listed in [docs/TOOLS.md](docs/TOOLS.md) (`buchcraft tools --markdown`). Amounts in tool arguments are DE strings (`"1.200,00"`) or integer
+`--allow-path` directories in MCP mode. 27 tools, listed in [docs/TOOLS.md](docs/TOOLS.md) (`buchcraft tools --markdown`), including retention lock tools and `buch_skill_read`. Amounts in tool arguments are DE strings (`"1.200,00"`) or integer
 `*_cents`; floats are refused.
 
 ## Gates
