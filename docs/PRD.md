@@ -1,5 +1,19 @@
 # buchcraft PRD
 
+## Part 1: What BuchCraft Is (For Founders & Friends)
+
+If you run a small limited liability company in Austria (such as a Gesellschaft mit beschraenkter Haftung, or GmbH), you are legally required to keep proper double-entry books — every euro has to balance across accounts, bank statements have to match receipts, and Value-Added Tax reports come due like clockwork. Most small founders either drown in spreadsheets or pay for bloated cloud accounting suites they barely understand.
+
+**BuchCraft** is your calm, local-first bookkeeping desk. It lives on your own computer, speaks proper Austrian double-entry bookkeeping using the standard national chart of accounts, imports your bank statements, helps you match receipts to transactions, and prepares clean figures for your tax advisor.
+
+Everything stays transparent and auditable: you can see every journal entry, correct mistakes properly with reversing entries instead of silently erasing history, and export clean packages for your accountant.
+
+**What BuchCraft deliberately does not do:** It does not submit filings directly to the Austrian tax office (FinanzOnline) behind your back, and it does not replace a licensed tax advisor (Steuerberater). It keeps your books clean, balanced, and ready to hand over.
+
+---
+
+## Part 2: Engineering & Acceptance Specification
+
 ## What it is
 
 Austrian double-entry bookkeeping (Einnahmen-Ausgaben is not the model; this is doppelte Buchhaltung on the EKR chart) for a small business, local-first. Pure Rust, ArtCraft pattern: one engine, CLI + MCP + egui window. The hub of the back-office craft suite (`BACKOFFICE_CRAFT_SUITE.md`, section 4.1).
