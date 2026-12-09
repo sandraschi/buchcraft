@@ -2,6 +2,7 @@
 
 ## Unreleased - 2026-11-13
 
+- The chat dock and the LLM settings page follow the language switch: their text was German only, so English users saw German. English is now the key and the German lives in `crates/buchcraft-app/i18n/de.tsv` (craft-i18n format, read by `craft_biz_ui::catalog`); a test fails when a looked-up text has no German entry. The ledger screens were already bilingual and are unchanged. The chat's greeting and the messages it sends to the model stay German.
 - The window menu is File, Edit, View, Window, and Help, above the existing top bar. `--smoke` checks the menu.
 - Retention lock (Ticket 1, GoBD/BAO): every entry carries `retention_until` (DE 8y Belege / 10y SO, AT 7y with 22y real-estate flag, UK 6y, US 3y) plus `legal_hold`; schema v2 with additive migration; `try_purge_entry` reports `RETENTION_LOCKED`; new tools `buch_retention_status/hold/release/profile` with CLI `retention` verbs; 26 MCP tools; journal shows `[Sperre]`/`[hold]` plus retention date with hold/release dialog.
 - Gate fix: `buchcraft-app` menu passes `lang_de` to the shared bookend bar (upstream `craft-biz-ui` added the flag).

@@ -1,0 +1,46 @@
+# Deutsch (de) catalog for BuchCraft (buchcraft-app): the chat dock and the LLM settings page.
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+#   context  usually empty. `{name}` placeholders must appear in both columns (in any order).
+#   escapes  \n  \t  \\  inside a column.
+# Same format as storytold/craft-i18n; read by craft_biz_ui::catalog.
+	LLM & chat settings (discovery, BYOK & agentic IDEs)	LLM & Chat Einstellungen (Discovery, BYOK & Agentic DE)
+	No blind 'llama3': scans the real local models (Ollama / LM Studio), uses env keys or BYOK, and shows the MCP connection for agentic IDEs.	Kein blindes 'llama3' - scannt echte lokale Modelle (Ollama / LM Studio), nutzt Env-Keys oder BYOK, und zeigt die MCP-Anbindung für Agentic IDEs.
+	1. Local LLMs & env keys	1. Lokale LLMs & Env-Keys
+	Scanning...	Scanne...
+	Scan now	Jetzt scannen
+	Click a model to select it:	Klicke ein Modell zum Auswählen:
+	Looking for local models and environment keys...	Suche lokale Modelle und Environment-Keys...
+	2. Active provider & BYOK	2. Aktiver Provider & BYOK
+	Gemini models:	Gemini Modelle:
+	empty = use the env key (if set)	leer = Env-Key nutzen (falls gesetzt)
+	Local: no API key needed.	Lokal - kein API-Key erforderlich.
+	BYOK key entered.	BYOK-Key eingetragen.
+	Env key found (fine to leave this empty).	Env-Key automatisch erkannt (leer lassen ok).
+	No API key found: enter one (BYOK) or set the env key.	Kein API-Key gefunden - bitte BYOK eingeben oder Env-Key setzen.
+	Let the chat call tools	Tool-Calling im Chat aktivieren
+	Save chat transcripts locally (.jsonl)	Chat-Transkripte lokal speichern (.jsonl)
+	Extra system note:	Extra System-Hinweis:
+	Testing...	Teste...
+	Test connection	Verbindung testen
+	Save settings	Einstellungen speichern
+	Saved.	Gespeichert.
+	3. Working with agentic IDEs (MCP)	3. Coop mit Agentic DE (MCP)
+	BuchCraft ships a complete stdio MCP server (tools + bundled skills). Antigravity, Claude and Cursor need no separate API key:	BuchCraft bringt einen vollständigen stdio MCP-Server mit (Tools + Bundled Skills). In Antigravity / Claude / Cursor ist kein separater API-Key nötig:
+	ONLINE ({n} models)	ONLINE ({n} Modelle)
+	Error: {error}	Fehler: {error}
+	Test failed: {error}	Test fehlgeschlagen: {error}
+	Reached the limit of 6 tool rounds.	Maximale Tool-Runden (6) erreicht.
+	BuchCraft advisor	BuchCraft Berater
+	Clear	Leeren
+	Auto / Settings...	Automatisch / Einstellungen...
+	View prompt	Prompt ansehen
+	Allow once	Einmal erlauben
+	Deny	Ablehnen
+	Retry	Erneut versuchen
+	LLM & Settings	LLM & Einstellungen
+	Thinking...	Denke nach...
+	Send	Senden
+	A question about bookkeeping, closing entries, EKR, U30...	Frage zur Buchhaltung, Abschlussbuchung, EKR, U30...
+	Chat preprompt (skills + live status)	Chat Preprompt (Skills + Live Status)
+	Note: the chat sends bookkeeping data to {provider}.	Hinweis: Chat sendet Buchungsdaten an {provider}.
+	Confirm write action: {tool}	Schreib-Aktion bestätigen: {tool}

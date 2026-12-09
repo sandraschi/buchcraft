@@ -83,7 +83,8 @@ impl ChatDockState {
                 Ok(LlmTurnOutput::ToolCalls(tcs)) => {
                     if let Some(tc) = tcs.into_iter().next() {
                         if self.tool_rounds >= 6 {
-                            self.last_error = Some("Maximale Tool-Runden (6) erreicht.".into());
+                            self.last_error =
+                                Some(crate::tr("Reached the limit of 6 tool rounds.").into());
                             self.tool_rounds = 0;
                             return;
                         }
@@ -181,7 +182,7 @@ impl ChatDockState {
     ) {
         ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
         ui.horizontal(|ui| {
-            ui.heading("BuchCraft Berater");
+            ui.heading(crate::tr("BuchCraft advisor"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.small_button("X").clicked() {
                     self.open = false;
@@ -192,7 +193,7 @@ impl ChatDockState {
                 {
                     self.maximized = !self.maximized;
                 }
-                if ui.small_button("Clear").clicked() {
+                if ui.small_button(crate::tr("Clear")).clicked() {
                     self.messages.truncate(1);
                     self.last_error = None;
                     self.pending_confirm = None;
@@ -202,7 +203,7 @@ impl ChatDockState {
 
         ui.horizontal_wrapped(|ui| {
             let model_txt = if self.cfg.model.trim().is_empty() {
-                "Auto / Settings..."
+                crate::tr("Auto / Settings...")
             } else {
                 self.cfg.model.as_str()
             };
@@ -211,7 +212,7 @@ impl ChatDockState {
                 self.open_settings_requested = true;
             }
             ui.checkbox(&mut self.cfg.tools_enabled, "Tools");
-            if ui.small_button("View prompt").clicked() {
+            if ui.small_button(crate::tr("View prompt")).clicked() {
                 let prep = build_preprompt(ctx, active_view, &self.cfg.user_extra_prompt);
                 self.last_preprompt = prep.full_text;
                 self.last_tokens = prep.estimated_tokens;
@@ -227,9 +228,9 @@ impl ChatDockState {
         if !self.cfg.provider.is_local(&self.cfg.base_url) {
             ui.colored_label(
                 Color32::from_rgb(210, 140, 40),
-                format!(
-                    "Hinweis: Chat sendet Buchungsdaten an {}.",
-                    self.cfg.provider.label()
+                crate::trf(
+                    "Note: the chat sends bookkeeping data to {provider}.",
+                    &[("provider", &self.cfg.provider.label())],
                 ),
             );
         }
@@ -283,17 +284,20 @@ impl ChatDockState {
                 if let Some(tc) = self.pending_confirm.clone() {
                     Frame::group(ui.style()).show(ui, |ui| {
                         ui.label(
-                            RichText::new(format!("Schreib-Aktion bestätigen: {}", tc.name))
-                                .strong()
-                                .color(Color32::from_rgb(220, 150, 40)),
+                            RichText::new(crate::trf(
+                                "Confirm write action: {tool}",
+                                &[("tool", &tc.name)],
+                            ))
+                            .strong()
+                            .color(Color32::from_rgb(220, 150, 40)),
                         );
                         ui.label(tc.arguments.to_string());
                         ui.horizontal(|ui| {
-                            if ui.button("Allow once").clicked() {
+                            if ui.button(crate::tr("Allow once")).clicked() {
                                 self.pending_confirm = None;
                                 self.run_tool_and_continue(ctx, active_view, &tc, &mut on_mutated);
                             }
-                            if ui.button("Deny").clicked() {
+                            if ui.button(crate::tr("Deny")).clicked() {
                                 self.pending_confirm = None;
                                 self.messages.push(ChatMessage {
                                     role: "tool".into(),
@@ -310,13 +314,16 @@ impl ChatDockState {
 
                 if let Some(err) = self.last_error.clone() {
                     Frame::group(ui.style()).show(ui, |ui| {
-                        ui.colored_label(Color32::from_rgb(210, 60, 60), format!("Fehler: {err}"));
+                        ui.colored_label(
+                            Color32::from_rgb(210, 60, 60),
+                            crate::trf("Error: {error}", &[("error", &err)]),
+                        );
                         ui.horizontal(|ui| {
-                            if ui.small_button("Retry").clicked() {
+                            if ui.small_button(crate::tr("Retry")).clicked() {
                                 self.last_error = None;
                                 self.spawn_turn(ctx, active_view);
                             }
-                            if ui.small_button("LLM & Settings").clicked() {
+                            if ui.small_button(crate::tr("LLM & Settings")).clicked() {
                                 self.open_settings_requested = true;
                             }
                         });
@@ -328,17 +335,19 @@ impl ChatDockState {
         if self.busy {
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label("Denke nach...");
+                ui.label(crate::tr("Thinking..."));
             });
         }
 
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let send_clicked = ui
-                .add_enabled(!self.busy, egui::Button::new("Senden"))
+                .add_enabled(!self.busy, egui::Button::new(crate::tr("Send")))
                 .clicked();
             let resp = ui.add(
                 egui::TextEdit::singleline(&mut self.input)
-                    .hint_text("Frage zur Buchhaltung, Abschlussbuchung, EKR, U30...")
+                    .hint_text(crate::tr(
+                        "A question about bookkeeping, closing entries, EKR, U30...",
+                    ))
                     .desired_width(ui.available_width()),
             );
             let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
@@ -348,7 +357,7 @@ impl ChatDockState {
         });
 
         if self.show_prompt_modal {
-            egui::Window::new("Chat Preprompt (Skills + Live Status)")
+            egui::Window::new(crate::tr("Chat preprompt (skills + live status)"))
                 .open(&mut self.show_prompt_modal)
                 .default_width(600.0)
                 .show(ui.ctx(), |ui| {

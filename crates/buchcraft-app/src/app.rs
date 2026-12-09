@@ -111,7 +111,13 @@ impl View {
                     "Drafts"
                 }
             }
-            View::LlmSettings => "LLM & Settings",
+            View::LlmSettings => {
+                if de {
+                    "LLM & Einstellungen"
+                } else {
+                    "LLM & Settings"
+                }
+            }
         }
     }
 }
@@ -1723,6 +1729,7 @@ impl BuchApp {
 
     pub fn set_lang_de(&mut self, de: bool) {
         self.locale = if de { Locale::De } else { Locale::En };
+        craft_biz_ui::catalog::set_german(de);
     }
 
     pub fn render_embedded(&mut self, ui: &mut egui::Ui) {
@@ -1732,6 +1739,7 @@ impl BuchApp {
 
     fn render_body(&mut self, ui: &mut egui::Ui, standalone: bool) {
         self.frame += 1;
+        craft_biz_ui::catalog::set_german(self.locale == Locale::De);
         if ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::J)) {
             self.chat.open = !self.chat.open;
         }
