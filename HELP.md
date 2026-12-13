@@ -1,3 +1,97 @@
+# BuchCraft Help
+
+## Get Started
+
+BuchCraft keeps Austrian double-entry books (EKR chart) for a small business, on your own
+computer. It does not file anything with FinanzOnline, is not a Registrierkasse and does no
+payroll.
+
+### First steps
+
+1. **Start it** with `start.bat` (or run `buchcraft-app`).
+2. **Look around with demo data** (Load demo company in an empty ledger, or
+   `buchcraft demo-seed`), or seed the real EKR chart (`buchcraft accounts seed`).
+3. **Book a first entry** with New entry (gross): date, Belegkreis, account, contra account,
+   gross amount and tax key.
+4. **Import a bank statement** (Erste George CSV) and book the open lines.
+5. **At month end** read the trial balance and the U30 pre-fill, then close the month.
+
+## Functions
+
+- **Booking**: net lines with a tax key, VAT added by BuchCraft; gross one-liners; entries as
+  JSON.
+- **Belegkreise** AR, ER, BK, KA, SO with Belegnummern per year and Kreis.
+- **Storno** instead of editing: reversals that point at the original.
+- **Bank import** (Erste George CSV), unmatched lines, booking from the bank inbox.
+- **Drafts from other apps** (AssetCraft AfA, SMBCraft expenses) that a person approves.
+- **Month end**: journal, Saldenliste, Kontoblatt, U30 pre-fill, CSV export, month close.
+- **Retention** holds on entries.
+- **BuchCraft advisor**: a chat that can call BuchCraft's tools after you allow it.
+
+## Usage (GUI, CLI & MCP)
+
+### In the window
+
+The window shows the same data as the CLI in 8 views. The Overview shows the bank balance
+(2800), revenue, expenses and VAT payable for the month, open bank lines and open drafts.
+
+### CLI
+
+```powershell
+buchcraft gross --date 05.11.2026 --kreis ER --account 7600 --contra 2800 --gross "120,00" --tax-key V20 "Bueromaterial"
+buchcraft bank unmatched
+buchcraft balance --from 01.01.2026 --to 30.11.2026
+```
+
+Add `--json` for machine-readable output. The Reference below has every task with an example.
+
+### MCP
+
+`buchcraft mcp` serves every command as a tool (`buch_entry_book_gross`, `buch_bank_unmatched`,
+`buch_u30` and the rest; full list in `docs/TOOLS.md`).
+
+## Tips & Tricks
+
+- Book **net** with a tax key; never add VAT lines yourself.
+- Amounts are DE format (`1.200,00`).
+- Re-importing a bank CSV skips lines already known, so importing twice is safe.
+- `buchcraft accounts add` adds your own account with a tax key (for example 7610 Fachliteratur).
+- Hand the Steuerberater the Saldenliste and the journal export.
+
+## Common Pitfalls & Safety
+
+- **Nothing is ever edited.** A wrong entry stays and is reversed with a Storno.
+- **Closed months stay closed**: no bookings or Storno dates in them afterwards.
+- **U30 is a pre-fill**; you type it into FinanzOnline yourself. BuchCraft submits nothing.
+- **Drafts are not bookings.** AfA and expenses from other apps wait until you approve them;
+  agents never book directly from outside input.
+- **Chat with a cloud model** sends your question and tool results to that provider; a local
+  model keeps them on the computer. Tool calls wait for Allow once.
+- **The MCP server only reads CSV files** in folders allowed with `--allow-path`.
+- This is a bookkeeping tool, not tax advice; it does not replace a Steuerberater.
+
+## Planned Extensions
+
+Not built yet, from `docs/PRD.md` (as of 2026-12-13):
+
+- DATEV handoff (DATEV CSV, SKR03/04 export).
+- An archive of e-invoices in their original format with hash verification.
+- Verfahrensdokumentation generator and the Z1/Z2/Z3 audit bundle.
+- CAMT.053 bank import.
+
+From `docs/TIERED_PLAN.md`: the full eight-menu bar, the five-dialog Help suite, the fleet
+navigation pattern, a glyph check, `--smoke` parity and a standalone NSIS installer.
+
+## Other Crafts
+
+- **AssetCraft** sends year-end AfA as drafts (`asset.depreciation_due`).
+- **SMBCraft** embeds BuchCraft and sends expenses as drafts on the purchase-invoice book.
+- Both arrive over the craft-biz bus; `buchcraft inbox-drain` fetches them.
+
+## Reference
+
+The task guide that follows was the whole of this file before 2026-12-13 and is kept as it was.
+
 # buchcraft help
 
 Task-oriented guide. Every command also exists as an MCP tool ([docs/TOOLS.md](docs/TOOLS.md)); add `--json` for machine-readable output; `buchcraft <command> --help` lists all options. The desktop window (`buchcraft-app`, or `start.bat`) shows the same data in 8 views.
