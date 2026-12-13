@@ -85,8 +85,10 @@ navigation pattern, a glyph check, `--smoke` parity and a standalone NSIS instal
 ## Other Crafts
 
 - **AssetCraft** sends year-end AfA as drafts (`asset.depreciation_due`).
-- **SMBCraft** embeds BuchCraft and sends expenses as drafts on the purchase-invoice book.
-- Both arrive over the craft-biz bus; `buchcraft inbox-drain` fetches them.
+- **SMBCraft** embeds BuchCraft and writes expenses as drafts on the purchase-invoice book
+  directly into BuchCraft's database.
+- AfA arrives over the craft-biz bus; `buchcraft inbox-drain` fetches it. StockCraft also sends
+  cost-of-goods and inventory events, which BuchCraft does not apply yet (as of 2026-12-13).
 
 ## Reference
 
