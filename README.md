@@ -21,6 +21,7 @@ Registrierkasse (RKSV) and does no payroll.
 - What it is for and where it stops: [docs/PRD.md](docs/PRD.md)
 - Every MCP tool: [docs/TOOLS.md](docs/TOOLS.md) (generated, checked by a test)
 - Changes: [CHANGELOG.md](CHANGELOG.md)
+- Planned: Verrechnungskonto watch for § 8 Abs. 2a KStG: [docs/VERRECHNUNGSKONTO.md](docs/VERRECHNUNGSKONTO.md)
 
 ## Install
 
@@ -49,6 +50,19 @@ Installs the Windows app and the CLI (Start Menu shortcut, CLI on the user PATH)
 | Demo company | Labelled demo (`demo: true` everywhere), only on an empty ledger. |
 | Desktop app (egui) + embeddable lib | Real: overview with KPIs and 6-month chart, bank inbox (pick account + tax key, book), gross booking form with live net/tax preview, journal with Storno and retention hold/release dialog, Saldenliste, Kontoblatt, U30 with month close, drafts, File/Edit/View/Window/Help menu bar. De/En, light/dark. Also exposes `buchcraft-app` as an embeddable library for SMBCraft. No egui_kittest golden snapshots yet. |
 | Packaging & distribution | Real: NSIS installer (`buchcraft-0.2.1-setup.exe`), portable zip, plain binaries (`buchcraft-app.exe`, `buchcraft.exe`), `.mcpb` bundle (`buchcraft-v0.2.1.mcpb`), and `SHA256SUMS.txt` published in GitHub Releases (`v0.2.1`). |
+
+## Planned: Gesellschafter-Verrechnungskonto watch (not built)
+
+From fiscal years ending in 2027, Austrian law (§ 8 Abs. 2a KStG, Budgetbegleitgesetz 2027-2028)
+treats a GmbH's open receivable against a shareholder who is a natural person as distributed, to the
+extent it exceeds EUR 50,000 at the Bilanzstichtag; 27.5 % KESt follows. The fix (settle, or convert
+into a fremdueblich loan) has to happen by the Stichtag, so it is easy to miss until the closing.
+
+buchcraft is the hub for this in the suite: per-shareholder accounts, live exposure and forecast,
+a loan register fed by contractcraft, interest and reclassification drafts, and a Steuerberater
+worksheet. Warnings go to SMBCraft and taskcraft over the bus. Not tax advice; nothing is booked
+without approval. Details: [docs/VERRECHNUNGSKONTO.md](docs/VERRECHNUNGSKONTO.md). Suite design:
+`mcp-central-docs/projects/craft-fleet-expansion/specs/2026-12-14-gesellschafter-verrechnungskonto-design.md`.
 
 ## Desktop app
 

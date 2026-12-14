@@ -57,12 +57,14 @@ Austrian double-entry bookkeeping (Einnahmen-Ausgaben is not the model; this is 
 - CAMT.053 import not built.
 - No golden-snapshot GUI tests or democraft recipes yet.
 - Synthetic data only.
+- No shareholder accounts or Verrechnungskonto watch: § 8 Abs. 2a KStG (deemed distribution above EUR 50,000 at the Stichtag, fiscal years ending from 2027) is not tracked. The EKR seed has no shareholder receivable. Design: [VERRECHNUNGSKONTO.md](VERRECHNUNGSKONTO.md).
 
 ## Next
 
 1. Verify the bank importer with one real George export.
 2. egui_kittest snapshots for the 8 views; right-align amount columns.
 3. Steuerberater review of the seed chart and U30 mapping.
+4. Verrechnungskonto watch (§ 8 Abs. 2a KStG), in order: `gvk status` and the window view on top of the `craft_biz::gvk` rule pack; then the loan register fed by contractcraft's `loan.executed`, interest and reclassification drafts, and the Steuerberater worksheet; `gvk assess` after the first real closing. Companies with a fiscal year ending 31.1. are already in scope for 31.1.2027, so the status view comes first. Design: [VERRECHNUNGSKONTO.md](VERRECHNUNGSKONTO.md) and the suite spec `specs/2026-12-14-gesellschafter-verrechnungskonto-design.md` in mcp-central-docs.
 
 ## UI/UX Architecture & Menu Bar Standard
 
