@@ -33,7 +33,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1
 
 Installs the Windows app and the CLI (Start Menu shortcut, CLI on the user PATH). `-RegisterClients` also registers the MCP exe with the IDEs that are installed. `-Clients cursor,claude-desktop` limits that list. `-Mcpb` installs the Claude Desktop extension bundle.
 
-## What is real in v0.2.1
+## What is real in v0.3.0
 
 | Feature | State |
 |---|---|
@@ -49,7 +49,7 @@ Installs the Windows app and the CLI (Start Menu shortcut, CLI on the user PATH)
 | Retention lock & legal hold (GoBD/BAO) | Real. Per-entry `retention_until` (DE 8y/10y, AT 7y/22y, UK 6y, US 3y), append-only legal hold audit table, `RETENTION_LOCKED` guards, journal `[Sperre]`/`[hold]` dialog. |
 | Demo company | Labelled demo (`demo: true` everywhere), only on an empty ledger. |
 | Desktop app (egui) + embeddable lib | Real: overview with KPIs and 6-month chart, bank inbox (pick account + tax key, book), gross booking form with live net/tax preview, journal with Storno and retention hold/release dialog, Saldenliste, Kontoblatt, U30 with month close, drafts, File/Edit/View/Window/Help menu bar. De/En, light/dark. Also exposes `buchcraft-app` as an embeddable library for SMBCraft. No egui_kittest golden snapshots yet. |
-| Packaging & distribution | Real: NSIS installer (`buchcraft-0.2.1-setup.exe`), portable zip, plain binaries (`buchcraft-app.exe`, `buchcraft.exe`), `.mcpb` bundle (`buchcraft-v0.2.1.mcpb`), and `SHA256SUMS.txt` published in GitHub Releases (`v0.2.1`). |
+| Packaging & distribution | Real: NSIS installer (`buchcraft-0.3.0-setup.exe`), portable zip, plain binaries (`buchcraft-app.exe`, `buchcraft.exe`), `.mcpb` bundle (`buchcraft-v0.2.1.mcpb`), and `SHA256SUMS.txt` published in GitHub Releases (`v0.2.1`). |
 
 ## Planned: Gesellschafter-Verrechnungskonto watch (not built)
 
@@ -123,4 +123,4 @@ File tools (`buch_bank_import`, `buch_export_csv`) only work inside
 ## Gates
 
 `just ci` = clippy `-D warnings` (unwrap/expect/panic denied), tests, fmt.
-v0.2.1: 28 tests (including the docs/TOOLS.md sync test), live MCP stdio probe verified (stdout pure JSON-RPC). `just docs` regenerates docs/TOOLS.md.
+v0.3.0: 36 tests (including the docs/TOOLS.md sync test), live MCP stdio probe verified (stdout pure JSON-RPC). `just docs` regenerates docs/TOOLS.md.

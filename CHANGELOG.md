@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased - 2026-11-13
+## 0.3.0 - 2026-12-22
+
+- Shared window library updated to craft-biz v0.3.7.
+- MIT and Apache-2.0 licence files; the source builds from a fresh clone, without a craft-biz checkout beside it.
+- Installer: asks you to close a running app before installing or uninstalling.
 
 - Docs (2026-12-14): planned Verrechnungskonto watch for § 8 Abs. 2a KStG (Austrian deemed distribution above EUR 50,000 at the Bilanzstichtag from fiscal years ending in 2027). New `docs/VERRECHNUNGSKONTO.md`, README section, PRD gap and next step. Design only; no code changed.
 
