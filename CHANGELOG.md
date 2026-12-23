@@ -1,14 +1,5 @@
 # Changelog
 
-## Unreleased
-
-Needs the craft-biz release after v0.3.9; the dependency pin is not moved yet.
-
-- New tax keys. `RC20`: a software, cloud or other service bill from a business abroad, where the tax passes to you; BuchCraft books the tax owed and the input tax together (accounts 3515 and 2515) and fills U30 lines 057 and 066. `IGL`: goods to a business in another EU country (line 017). `EXP`: export (line 011). `KU`: sales of an exempt small business (line 016). `NSTB`: a service to a business abroad that is taxed there; it is in no U30 line. The exempt sales count in line 000 as well.
-- A ledger from an older version gets the tax accounts the new keys need when it is next opened. The other new seed accounts (4100, 4110, 4120, 7655) come with `buchcraft accounts seed`, which leaves existing accounts alone.
-- In the app, resting the pointer on a tax key says what it is for.
-- Not covered: import VAT (lines 061 and 083), the recapitulative statement for EU customers, and construction-service reverse charge.
-
 ## 0.3.0 - 2026-12-22
 
 - Shared window library updated to craft-biz v0.3.7.

@@ -150,7 +150,7 @@ buchcraft drafts approve 3       # or: drafts discard 3
 buchcraft journal --from 01.11.2026 --to 30.11.2026
 buchcraft balance --from 01.01.2026 --to 30.11.2026      # Saldenliste
 buchcraft ledger 2800 --from 01.11.2026 --to 30.11.2026  # Kontoblatt
-buchcraft u30 2026-11                                    # UVA pre-fill (KZ 000, 006, 011, 016, 017, 022, 029, 057, 060, 065, 066, 070, 072, 095)
+buchcraft u30 2026-11                                    # UVA pre-fill (KZ 000, 022, 029, 060, 065, 070, 095)
 buchcraft export --from 01.01.2026 --to 31.12.2026 D:\Temp\journal-2026.csv
 buchcraft close-month 2026-11                            # no more bookings or Storno dates in November
 ```

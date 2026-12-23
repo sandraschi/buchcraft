@@ -20,7 +20,7 @@ is out of date. Every tool is also a CLI verb (`buchcraft --help`). Dotted names
 | `buch_journal` | Journal for a date range, optionally one Belegkreis. | `from`, `to` | `kreis`, `limit` |
 | `buch_balance` | Saldenliste (debit, credit, balance per account) for a date range. | `from`, `to` | - |
 | `buch_account_ledger` | Kontoblatt with opening and running balance. | `account`, `from`, `to` | - |
-| `buch_u30` | U30 VAT pre-fill (Kennzahlen 000/006/011/016/017/022/029/057/060/065/066/070/072/095) for a month YYYY-MM. Import VAT (061/083) and the recapitulative statement are not covered. Not a filing. | `month` | - |
+| `buch_u30` | U30 VAT pre-fill (Kennzahlen 000/006/022/029/060/065/070/072/095) for a month YYYY-MM. Not a filing. | `month` | - |
 | `buch_period_close` | Close a month (YYYY-MM); later bookings dated in it are refused. | `month` | - |
 | `buch_bank_import` | Import a bank statement CSV (German or English headers). Re-importing the same file adds nothing. Needs --allow-path. | `path` | - |
 | `buch_bank_unmatched` | Bank lines not yet booked. | - | `limit` |
