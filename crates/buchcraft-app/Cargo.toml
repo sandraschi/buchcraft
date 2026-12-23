@@ -18,7 +18,7 @@ path = "src/main.rs"
 buchcraft-core = { path = "../buchcraft-core" }
 buchcraft-store = { path = "../buchcraft-store" }
 craft-biz.workspace = true
-craft-biz-ui = { git = "https://github.com/sandraschi/craft-biz", tag = "v0.3.7" }
+craft-biz-ui = { git = "https://github.com/sandraschi/craft-biz", tag = "v0.3.9" }
 serde_json.workspace = true
 chrono.workspace = true
 eframe = "0.37"
