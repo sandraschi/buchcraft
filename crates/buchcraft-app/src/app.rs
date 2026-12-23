@@ -8,7 +8,7 @@ use buchcraft_store::{Account, Balances, BankTx, Draft, Entry, Kreis, LedgerRow,
 use chrono::{Datelike, Local, NaiveDate};
 use craft_biz::at::{format_date_de, parse_date};
 use craft_biz::deadline::month_end;
-use craft_biz::ekr::{AccountKind, TaxKey};
+use craft_biz::ekr::{AccountKind, TaxDirection, TaxKey};
 use craft_biz::i18n::Locale;
 use craft_biz::Money;
 use craft_biz_ui::bookend::{self, Bar, Spec};
@@ -267,7 +267,7 @@ impl Shot {
     }
 }
 
-const TAX_CHOICES: [Option<TaxKey>; 8] = [
+const TAX_CHOICES: [Option<TaxKey>; 13] = [
     None,
     Some(TaxKey::V20),
     Some(TaxKey::V10),
@@ -276,7 +276,17 @@ const TAX_CHOICES: [Option<TaxKey>; 8] = [
     Some(TaxKey::U10),
     Some(TaxKey::U13),
     Some(TaxKey::IGE20),
+    Some(TaxKey::RC20),
+    Some(TaxKey::IGL),
+    Some(TaxKey::EXP),
+    Some(TaxKey::KU),
+    Some(TaxKey::NSTB),
 ];
+
+/// What a key is for, shown when the pointer rests on it.
+fn tax_hint(t: Option<TaxKey>) -> &'static str {
+    t.map_or("No VAT on this line", TaxKey::label)
+}
 
 fn tax_label(t: Option<TaxKey>) -> &'static str {
     t.map_or("-", TaxKey::as_str)
@@ -935,7 +945,8 @@ impl BuchApp {
                                 .width(70.0)
                                 .show_ui(ui, |ui| {
                                     for c in TAX_CHOICES {
-                                        ui.selectable_value(&mut pick.1, c, tax_label(c));
+                                        ui.selectable_value(&mut pick.1, c, tax_label(c))
+                                            .on_hover_text(tax_hint(c));
                                     }
                                 })
                                 .response;
@@ -1018,7 +1029,8 @@ impl BuchApp {
                     .selected_text(tax_label(self.form.tax))
                     .show_ui(ui, |ui| {
                         for c in TAX_CHOICES {
-                            ui.selectable_value(&mut self.form.tax, c, tax_label(c));
+                            ui.selectable_value(&mut self.form.tax, c, tax_label(c))
+                                .on_hover_text(tax_hint(c));
                         }
                     })
                     .response
@@ -1029,7 +1041,9 @@ impl BuchApp {
         self.form.contra = contra;
         if let Ok(g) = Money::parse_de(&self.form.gross) {
             let split = match self.form.tax {
-                Some(k) if k != TaxKey::IGE20 => Money::split_gross(g, k.rate_pct()).ok(),
+                Some(k) if k.direction() != TaxDirection::ReverseCharge => {
+                    Money::split_gross(g, k.rate_pct()).ok()
+                }
                 _ => Some((g, Money::ZERO)),
             };
             if let Some((net, tax)) = split {

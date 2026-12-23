@@ -570,7 +570,32 @@ impl Ledger {
                 )))
             }
         }
+        Self::add_missing_tax_accounts(&conn)?;
         Ok(Ledger { conn })
+    }
+
+    /// A ledger seeded by an older build lacks the accounts newer tax keys
+    /// post to; without them such a booking is refused. An empty chart is
+    /// left empty.
+    fn add_missing_tax_accounts(conn: &Connection) -> Result<()> {
+        let seeded: i64 = conn.query_row("SELECT COUNT(*) FROM accounts", [], |r| r.get(0))?;
+        if seeded == 0 {
+            return Ok(());
+        }
+        let seed = seed_accounts();
+        for key in TaxKey::ALL {
+            let (out_acc, in_acc) = key.tax_accounts();
+            for number in [out_acc, in_acc].into_iter().flatten() {
+                let Some(a) = seed.iter().find(|a| a.number == number) else {
+                    continue;
+                };
+                conn.execute(
+                    "INSERT OR IGNORE INTO accounts (number, name, kind, default_tax_key) VALUES (?1, ?2, ?3, NULL)",
+                    params![a.number, a.name, a.kind.as_str()],
+                )?;
+            }
+        }
+        Ok(())
     }
 
     fn has_column(conn: &Connection, table: &str, column: &str) -> Result<bool> {
@@ -1328,8 +1353,8 @@ impl Ledger {
                 if let Some(b) = f.base_kz {
                     add(b, base)?;
                 }
-                if key.direction() == TaxDirection::ReverseCharge {
-                    add("070", base)?;
+                if let Some(t) = f.total_kz {
+                    add(t, base)?;
                 }
                 if f.in_kz_000 {
                     add("000", base)?;
@@ -1338,7 +1363,11 @@ impl Ledger {
                 let (out_acc, in_acc) = key.tax_accounts();
                 let acc = i2u(acc)?;
                 if Some(acc) == out_acc {
-                    output_tax = output_tax.checked_add(amount.checked_neg()?)?;
+                    let owed = amount.checked_neg()?;
+                    output_tax = output_tax.checked_add(owed)?;
+                    if let Some(o) = f.owed_tax_kz {
+                        add(o, owed)?;
+                    }
                 } else if Some(acc) == in_acc {
                     if let Some(t) = f.tax_kz {
                         add(t, amount)?;
@@ -1347,7 +1376,7 @@ impl Ledger {
             }
         }
         let input_tax = Money::sum(
-            ["060", "065"]
+            ["060", "065", "066"]
                 .iter()
                 .map(|k| kz.get(*k).copied().unwrap_or(Money::ZERO)),
         )?;

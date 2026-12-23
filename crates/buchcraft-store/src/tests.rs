@@ -268,6 +268,93 @@ fn u30_prefill_numbers() {
     assert!(l.u30("2026-1").is_err());
 }
 
+/// A software firm: cloud bills from abroad, goods to Germany, an export,
+/// consulting for a client in the EU.
+#[test]
+fn u30_foreign_bills_and_exempt_sales() {
+    let mut l = ledger();
+    let mut book = |kreis, lines: Vec<LineInput>| {
+        l.book(&EntryInput {
+            date: d(2026, 10, 9),
+            kreis,
+            beleg_nr: None,
+            description: "x".into(),
+            lines,
+        })
+        .unwrap()
+    };
+    // Cloud bill from abroad, 400 net: the supplier is paid 400, the tax
+    // is owed and deducted in the same return.
+    let e = book(
+        Kreis::ER,
+        vec![
+            line(7655, "400,00", Some(TaxKey::RC20)),
+            line(3300, "-400,00", None),
+        ],
+    );
+    assert_eq!(e.lines.len(), 4);
+    book(
+        Kreis::AR,
+        vec![
+            line(2000, "2.000,00", None),
+            line(4100, "-2.000,00", Some(TaxKey::IGL)),
+        ],
+    );
+    book(
+        Kreis::AR,
+        vec![
+            line(2000, "700,00", None),
+            line(4110, "-700,00", Some(TaxKey::EXP)),
+        ],
+    );
+    let e = book(
+        Kreis::AR,
+        vec![
+            line(2000, "5.000,00", None),
+            line(4120, "-5.000,00", Some(TaxKey::NSTB)),
+        ],
+    );
+    assert_eq!(e.lines.len(), 2, "no tax line on a sale at 0 %");
+    let u = l.u30("2026-10").unwrap();
+    let kz = |k: &str| u.kz.get(k).copied().unwrap_or(Money::ZERO);
+    // Exempt sales are in the total and in their own line; the service
+    // taxed abroad is in neither.
+    assert_eq!(kz("000"), eur("2.700,00"));
+    assert_eq!(kz("017"), eur("2.000,00"));
+    assert_eq!(kz("011"), eur("700,00"));
+    assert_eq!(kz("057"), eur("80,00"));
+    assert_eq!(kz("066"), eur("80,00"));
+    // A received service is not an acquisition of goods.
+    assert_eq!(kz("070"), Money::ZERO);
+    assert_eq!(kz("072"), Money::ZERO);
+    assert_eq!(kz("065"), Money::ZERO);
+    assert_eq!(u.output_tax, eur("80,00"));
+    assert_eq!(u.input_tax, eur("80,00"));
+    assert_eq!(kz("095"), Money::ZERO);
+}
+
+#[test]
+fn small_business_sales_are_exempt_and_reported() {
+    let mut l = ledger();
+    l.book(&EntryInput {
+        date: d(2026, 10, 9),
+        kreis: Kreis::AR,
+        beleg_nr: None,
+        description: "Honorar".into(),
+        lines: vec![
+            line(2000, "900,00", None),
+            line(4000, "-900,00", Some(TaxKey::KU)),
+        ],
+    })
+    .unwrap();
+    let u = l.u30("2026-10").unwrap();
+    let kz = |k: &str| u.kz.get(k).copied().unwrap_or(Money::ZERO);
+    assert_eq!(kz("000"), eur("900,00"));
+    assert_eq!(kz("016"), eur("900,00"));
+    assert_eq!(kz("022"), Money::ZERO);
+    assert_eq!(kz("095"), Money::ZERO);
+}
+
 #[test]
 fn balances_and_account_ledger() {
     let mut l = ledger();
@@ -426,6 +513,46 @@ fn reopens_file_database() {
     }
     let l = Ledger::open(&path).unwrap();
     assert_eq!(l.stats().unwrap()["entries"], 1);
+    drop(l);
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+}
+
+/// A ledger seeded before the reverse-charge key existed gets its two tax
+/// accounts on the next open; an unseeded ledger stays empty.
+#[test]
+fn older_chart_gets_new_tax_accounts_on_open() {
+    let path = std::env::temp_dir().join(format!("buchcraft-test-rc-{}.db", std::process::id()));
+    let _ = std::fs::remove_file(&path);
+    {
+        let l = Ledger::open(&path).unwrap();
+        assert_eq!(l.stats().unwrap()["accounts"], 0);
+    }
+    {
+        let mut l = Ledger::open(&path).unwrap();
+        assert_eq!(l.stats().unwrap()["accounts"], 0, "empty chart stays empty");
+        l.seed_chart().unwrap();
+        let gone = l
+            .conn
+            .execute("DELETE FROM accounts WHERE number IN (2515, 3515)", [])
+            .unwrap();
+        assert_eq!(gone, 2);
+    }
+    let mut l = Ledger::open(&path).unwrap();
+    let e = l
+        .book(&EntryInput {
+            date: d(2026, 10, 9),
+            kreis: Kreis::ER,
+            beleg_nr: None,
+            description: "Cloud".into(),
+            lines: vec![
+                line(7650, "400,00", Some(TaxKey::RC20)),
+                line(3300, "-400,00", None),
+            ],
+        })
+        .unwrap();
+    assert_eq!(e.lines.len(), 4);
     drop(l);
     for ext in ["", "-wal", "-shm"] {
         let _ = std::fs::remove_file(format!("{}{ext}", path.display()));

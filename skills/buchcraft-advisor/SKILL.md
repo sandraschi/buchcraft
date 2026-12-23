@@ -34,7 +34,7 @@ An **Abschlussbuchung** is a closing or year-end adjustment entry made at the en
 
 ### 3. Sign Convention, Tax Keys & Storno
 - **Soll / Haben:** Positive amount = **Soll** (debit); negative amount = **Haben** (credit). Every entry's lines (including generated tax lines) must sum to zero.
-- **Tax Keys:** `U20`, `U10`, `U13` (output VAT on revenue), `V20`, `V10`, `V13` (input VAT on expenses), `IGE20` (intra-EU acquisition). When a `tax_key` is set on a net line, BuchCraft generates the tax line automatically.
+- **Tax Keys:** `U20`, `U10`, `U13` (output VAT on revenue), `V20`, `V10`, `V13` (input VAT on expenses), `IGE20` (intra-EU acquisition of goods), `RC20` (service from a business abroad where the tax passes to the recipient, for example a software or cloud bill; never `V20` for these), `IGL` (goods to an EU business), `EXP` (export), `KU` (exempt small business), `NSTB` (service to a business abroad, not in the U30). When a `tax_key` is set on a net line, BuchCraft generates the tax line automatically.
 - **Immutability (GoBD / BAO):** Posted entries are never edited or deleted. To correct a mistake, always book a reversal using `buch_entry_reverse` (Storno).
 
 ## Tool Discipline
