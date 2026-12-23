@@ -2,7 +2,7 @@
 
 ## Part 1: What BuchCraft Is (For Founders & Friends)
 
-If you run a small limited liability company in Austria (such as a Gesellschaft mit beschraenkter Haftung, or GmbH), you are legally required to keep proper double-entry books — every euro has to balance across accounts, bank statements have to match receipts, and Value-Added Tax reports come due like clockwork. Most small founders either drown in spreadsheets or pay for bloated cloud accounting suites they barely understand.
+If you run a small limited liability company in Austria (such as a Gesellschaft mit beschraenkter Haftung, or GmbH), you are legally required to keep proper double-entry books - every euro has to balance across accounts, bank statements have to match receipts, and Value-Added Tax reports come due like clockwork. Most small founders either drown in spreadsheets or pay for bloated cloud accounting suites they barely understand.
 
 **BuchCraft** is your calm, local-first bookkeeping desk. It lives on your own computer, speaks proper Austrian double-entry bookkeeping using the standard national chart of accounts, imports your bank statements, helps you match receipts to transactions, and prepares clean figures for your tax advisor.
 
