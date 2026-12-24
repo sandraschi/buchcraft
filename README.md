@@ -39,7 +39,7 @@ Installs the Windows app and the CLI (Start Menu shortcut, CLI on the user PATH)
 |---|---|
 | EKR chart (seed + own accounts) | Real. Seed numbers are a starting point; check them against your Steuerberater's chart. |
 | Balanced entries, integer cents | Real. Sum of lines must be exactly zero. |
-| VAT keys U20/U10/U13/V20/V10/V13/IGE20 | Real. You book NET lines with a key; the engine adds the tax line. You cannot book VAT twice. |
+| VAT keys U20/U10/U13/V20/V10/V13/IGE20, RC20 (reverse charge on services from abroad), IGL, EXP, KU, NSTB | Real. You book NET lines with a key; the engine adds the tax line. You cannot book VAT twice. Import VAT has no key yet. |
 | Immutability + Storno | Real. SQLite triggers block UPDATE/DELETE on booked rows; corrections are linked Storno entries. |
 | Month close | Real. Bookings dated in a closed month are refused. |
 | Saldenliste, Kontoblatt, journal | Real. |

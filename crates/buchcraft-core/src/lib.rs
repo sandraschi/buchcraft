@@ -558,7 +558,7 @@ pub fn tools() -> Vec<Value> {
             "account": { "type": "integer" },
             "amount": amount,
             "amount_cents": { "type": "integer" },
-            "tax_key": { "type": "string", "description": "U20 U10 U13 V20 V10 V13 IGE20. Amount is then NET; the engine adds the tax line." },
+            "tax_key": { "type": "string", "description": "Sales U20 U10 U13; purchases V20 V10 V13; IGE20 goods bought from another EU country; RC20 service from a business abroad where the tax passes to you (software and cloud bills from abroad); IGL goods to an EU business, EXP export, KU exempt small business (all 0 %); NSTB service to a business abroad, not taxable in Austria and not in the U30. Amount is then NET; the engine adds the tax line." },
             "memo": { "type": "string" }
         },
         "required": ["account"]
@@ -580,7 +580,7 @@ pub fn tools() -> Vec<Value> {
         tool("buch_journal", "Journal for a date range, optionally one Belegkreis.", json!({ "from": {"type":"string"}, "to": {"type":"string"}, "kreis": {"type":"string"}, "limit": {"type":"integer"} }), &["from", "to"]),
         tool("buch_balance", "Saldenliste (debit, credit, balance per account) for a date range.", range, &["from", "to"]),
         tool("buch_account_ledger", "Kontoblatt with opening and running balance.", json!({ "account": {"type":"integer"}, "from": {"type":"string"}, "to": {"type":"string"} }), &["account", "from", "to"]),
-        tool("buch_u30", "U30 VAT pre-fill (Kennzahlen 000/006/022/029/060/065/070/072/095) for a month YYYY-MM. Not a filing.", json!({ "month": {"type":"string"} }), &["month"]),
+        tool("buch_u30", "U30 VAT pre-fill (Kennzahlen 000/006/011/016/017/022/029/057/060/065/066/070/072/095) for a month YYYY-MM. Import VAT (061/083) and the recapitulative statement are not covered. Not a filing.", json!({ "month": {"type":"string"} }), &["month"]),
         tool("buch_period_close", "Close a month (YYYY-MM); later bookings dated in it are refused.", json!({ "month": {"type":"string"} }), &["month"]),
         tool("buch_bank_import", "Import a bank statement CSV (German or English headers). Re-importing the same file adds nothing. Needs --allow-path.", json!({ "path": {"type":"string"} }), &["path"]),
         tool("buch_bank_unmatched", "Bank lines not yet booked.", json!({ "limit": {"type":"integer"} }), &[]),
