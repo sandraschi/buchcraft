@@ -44,7 +44,7 @@ Austrian double-entry bookkeeping (Einnahmen-Ausgaben is not the model; this is 
 ## Boundaries
 
 - No FinanzOnline submission, no RKSV / Registrierkasse, no payroll, no UGB balance sheet layout (Saldenliste only), EUR only.
-- Agents never book directly from external input: drafts need human approval.
+- Agents never book directly from external input: drafts need human approval, and `buch_draft_approve` is refused over MCP.
 - Not a replacement for the Steuerberater's review.
 
 ## Gaps (honest)

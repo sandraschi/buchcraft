@@ -39,4 +39,5 @@ An **Abschlussbuchung** is a closing or year-end adjustment entry made at the en
 
 ## Tool Discipline
 - Read-only inspection tools: `buch_status`, `buch_accounts_list`, `buch_entry_show`, `buch_journal`, `buch_balance`, `buch_account_ledger`, `buch_u30`, `buch_bank_unmatched`, `buch_drafts`, `buch_skill_read`.
-- Mutating tools (`buch_entry_book`, `buch_entry_book_gross`, `buch_entry_reverse`, `buch_period_close`, `buch_bank_book`, `buch_draft_approve`, `buch_draft_discard`, `buch_account_add`, `buch_accounts_seed`, `buch_inbox_drain`, `buch_demo_seed`, `buch_bank_import`, `buch_export_csv`) require explicit user confirmation in chat before execution.
+- Mutating tools (`buch_entry_book`, `buch_entry_book_gross`, `buch_entry_reverse`, `buch_period_close`, `buch_bank_book`, `buch_draft_discard`, `buch_account_add`, `buch_accounts_seed`, `buch_inbox_drain`, `buch_demo_seed`, `buch_bank_import`, `buch_export_csv`) require explicit user confirmation in chat before execution.
+- `buch_draft_approve` is a person's decision. Over MCP it is refused: list the draft with `buch_drafts` and ask the user to approve it in the window or with `buchcraft drafts approve <id>`. In the app's own chat it waits for the user's Allow once.

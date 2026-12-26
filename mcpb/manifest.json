@@ -99,7 +99,7 @@
     },
     {
       "name": "buch_draft_approve",
-      "description": "Book a draft."
+      "description": "Book a draft. A person's decision: refused over MCP; use the window or `buchcraft drafts approve`."
     },
     {
       "name": "buch_draft_discard",

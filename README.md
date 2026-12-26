@@ -101,7 +101,7 @@ Add `--json` to any verb for machine output. Default database:
 | Small GmbH office | "What is our VAT payable for October?" | `buch_u30` |
 | Bookkeeper | "Reverse invoice AR-2026-0002, wrong amount, then rebook it" | `buch_entry_reverse`, `buch_entry_book` |
 | Steuerberater hand-off | "Export the October journal as CSV for the tax adviser" | `buch_export_csv` |
-| assetcraft user | "Book this year's depreciation" | `buch_inbox_drain`, `buch_drafts`, `buch_draft_approve` |
+| assetcraft user | "Prepare this year's depreciation so I can approve it" | `buch_inbox_drain`, `buch_drafts` |
 
 ## MCP
 

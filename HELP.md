@@ -64,7 +64,8 @@ Add `--json` for machine-readable output. The Reference below has every task wit
 - **Closed months stay closed**: no bookings or Storno dates in them afterwards.
 - **U30 is a pre-fill**; you type it into FinanzOnline yourself. BuchCraft submits nothing.
 - **Drafts are not bookings.** AfA and expenses from other apps wait until you approve them;
-  agents never book directly from outside input.
+  agents never book directly from outside input. Over MCP, approving a draft is refused: a person
+  does it in the window or with `buchcraft drafts approve`.
 - **Chat with a cloud model** sends your question and tool results to that provider; a local
   model keeps them on the computer. Tool calls wait for Allow once.
 - **The MCP server only reads CSV files** in folders allowed with `--allow-path`.

@@ -586,7 +586,7 @@ pub fn tools() -> Vec<Value> {
         tool("buch_bank_unmatched", "Bank lines not yet booked.", json!({ "limit": {"type":"integer"} }), &[]),
         tool("buch_bank_book", "Book an unmatched bank line against an account (gross; tax key splits it) and link it.", json!({ "id": {"type":"integer"}, "account": {"type":"integer"}, "tax_key": {"type":"string"}, "description": {"type":"string"} }), &["id", "account"]),
         tool("buch_drafts", "Drafts created from other apps' events (open only unless all=true).", json!({ "all": {"type":"boolean"} }), &[]),
-        tool("buch_draft_approve", "Book a draft.", json!({ "id": {"type":"integer"} }), &["id"]),
+        tool("buch_draft_approve", "Book a draft. A person's decision: refused over MCP; use the window or `buchcraft drafts approve`.", json!({ "id": {"type":"integer"} }), &["id"]),
         tool("buch_draft_discard", "Discard a draft.", json!({ "id": {"type":"integer"} }), &["id"]),
         tool("buch_inbox_drain", "Read events from other craft apps (e.g. assetcraft depreciation) and turn them into drafts.", json!({}), &[]),
         tool("buch_export_csv", "Export journal lines as semicolon CSV (DE format). Needs --allow-path.", json!({ "from": {"type":"string"}, "to": {"type":"string"}, "path": {"type":"string"} }), &["from", "to", "path"]),

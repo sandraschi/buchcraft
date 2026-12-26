@@ -26,7 +26,7 @@ is out of date. Every tool is also a CLI verb (`buchcraft --help`). Dotted names
 | `buch_bank_unmatched` | Bank lines not yet booked. | - | `limit` |
 | `buch_bank_book` | Book an unmatched bank line against an account (gross; tax key splits it) and link it. | `id`, `account` | `description`, `tax_key` |
 | `buch_drafts` | Drafts created from other apps' events (open only unless all=true). | - | `all` |
-| `buch_draft_approve` | Book a draft. | `id` | - |
+| `buch_draft_approve` | Book a draft. A person's decision: refused over MCP; use the window or `buchcraft drafts approve`. | `id` | - |
 | `buch_draft_discard` | Discard a draft. | `id` | - |
 | `buch_inbox_drain` | Read events from other craft apps (e.g. assetcraft depreciation) and turn them into drafts. | - | - |
 | `buch_export_csv` | Export journal lines as semicolon CSV (DE format). Needs --allow-path. | `from`, `to`, `path` | - |

@@ -432,6 +432,11 @@ impl ToolHost for Host {
     }
     fn call(&mut self, name: &str, args: &Value) -> Result<Value, String> {
         let cmd = Command::from_tool(name, args)?;
+        if let Command::DraftApprove { id } = cmd {
+            return Err(format!(
+                "Only a person can approve a draft: in the BuchCraft window under Drafts, or with `buchcraft drafts approve {id}`. The draft was not changed."
+            ));
+        }
         dispatch(&mut self.ctx, cmd)
     }
     fn resources(&self) -> Vec<Value> {
@@ -678,6 +683,45 @@ mod tests {
         assert!(text.contains("\"095\""));
         let bad = handle_line(&mut h, r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"buch_bank_import","arguments":{"path":"C:/Windows/win.ini"}}}"#).unwrap();
         assert_eq!(bad["result"]["isError"], true);
+    }
+
+    /// An agent may prepare a draft, but booking it is a person's decision.
+    #[test]
+    fn agents_cannot_approve_a_draft_but_the_command_line_can() {
+        fn call(h: &mut Host, name: &str, args: Value) -> Value {
+            let req = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": name, "arguments": args } });
+            handle_line(h, &req.to_string()).unwrap()["result"].clone()
+        }
+        let mut h = host();
+        let root = std::env::temp_dir().join(format!("buchcraft-mcp-draft-{}", std::process::id()));
+        h.ctx.bus = Bus::new(root.clone());
+        h.ctx.ledger.seed_chart().unwrap();
+        h.ctx
+            .bus
+            .emit("assetcraft", APP, "asset.depreciation_due", json!({ "asset_tag": "A-1", "year": 2026, "amount_cents": 5000, "debit": 7000, "credit": 620 }))
+            .unwrap();
+        assert_eq!(
+            call(&mut h, "buch_inbox_drain", json!({}))["isError"],
+            false
+        );
+        let id = h.ctx.ledger.drafts(true).unwrap()[0].id;
+
+        // Both spellings the server accepts.
+        for name in ["buch_draft_approve", "buch.draft_approve"] {
+            let refused = call(&mut h, name, json!({ "id": id }));
+            assert_eq!(refused["isError"], true, "{name}");
+            let text = refused["content"][0]["text"].as_str().unwrap();
+            assert!(text.contains("person"), "{text}");
+        }
+        assert_eq!(h.ctx.ledger.drafts(true).unwrap().len(), 1);
+
+        let (name, args) = to_tool(Cmd::Drafts {
+            op: DraftsOp::Approve { id },
+        })
+        .unwrap();
+        dispatch(&mut h.ctx, Command::from_tool(name, &args).unwrap()).unwrap();
+        assert!(h.ctx.ledger.drafts(true).unwrap().is_empty());
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]
