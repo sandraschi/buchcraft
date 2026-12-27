@@ -437,6 +437,11 @@ impl ToolHost for Host {
                 "Only a person can approve a draft: in the BuchCraft window under Drafts, or with `buchcraft drafts approve {id}`. The draft was not changed."
             ));
         }
+        if let Command::RetentionRelease { id, .. } = cmd {
+            return Err(format!(
+                "Only a person can lift a deletion ban: in the BuchCraft window in the journal, or with `buchcraft retention release {id}`. The ban was not changed."
+            ));
+        }
         dispatch(&mut self.ctx, cmd)
     }
     fn resources(&self) -> Vec<Value> {
@@ -722,6 +727,42 @@ mod tests {
         dispatch(&mut h.ctx, Command::from_tool(name, &args).unwrap()).unwrap();
         assert!(h.ctx.ledger.drafts(true).unwrap().is_empty());
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    /// A deletion ban protects an entry, e.g. during a tax audit. An agent may
+    /// set one, but lifting it is a person's decision under their own name.
+    #[test]
+    fn agents_can_set_but_not_lift_a_deletion_ban() {
+        fn call(h: &mut Host, name: &str, args: Value) -> Value {
+            let req = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": name, "arguments": args } });
+            handle_line(h, &req.to_string()).unwrap()["result"].clone()
+        }
+        let mut h = host();
+        dispatch(&mut h.ctx, Command::DemoSeed).unwrap();
+        let args = json!({ "id": 1, "actor": "Joe Mocky", "reason": "tax audit" });
+        assert_eq!(
+            call(&mut h, "buch_retention_hold", args.clone())["isError"],
+            false
+        );
+
+        for name in ["buch_retention_release", "buch.retention_release"] {
+            let refused = call(&mut h, name, args.clone());
+            assert_eq!(refused["isError"], true, "{name}");
+            let text = refused["content"][0]["text"].as_str().unwrap();
+            assert!(text.contains("person"), "{text}");
+        }
+        assert!(h.ctx.ledger.entry(1).unwrap().legal_hold);
+
+        let (name, args) = to_tool(Cmd::Retention {
+            op: RetentionOp::Release {
+                id: 1,
+                actor: "Joe Mocky".into(),
+                reason: "audit closed".into(),
+            },
+        })
+        .unwrap();
+        dispatch(&mut h.ctx, Command::from_tool(name, &args).unwrap()).unwrap();
+        assert!(!h.ctx.ledger.entry(1).unwrap().legal_hold);
     }
 
     #[test]

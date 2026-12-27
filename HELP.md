@@ -25,7 +25,7 @@ payroll.
 - **Bank import** (Erste George CSV), unmatched lines, booking from the bank inbox.
 - **Drafts from other apps** (AssetCraft AfA, SMBCraft expenses) that a person approves.
 - **Month end**: journal, Saldenliste, Kontoblatt, U30 pre-fill, CSV export, month close.
-- **Retention** holds on entries.
+- **Retention** holds on entries. Agents over MCP can set a deletion ban, but only a person can lift one.
 - **BuchCraft advisor**: a chat that can call BuchCraft's tools after you allow it.
 
 ## Usage (GUI, CLI & MCP)

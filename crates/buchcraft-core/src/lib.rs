@@ -575,7 +575,7 @@ pub fn tools() -> Vec<Value> {
         tool("buch_entry_show", "Show one entry with its lines.", json!({ "id": {"type":"integer"} }), &["id"]),
         tool("buch_retention_status", "Retention state of one entry: retain-until date, legal hold, locked flag. Booked rows are never deleted.", json!({ "id": {"type":"integer"} }), &["id"]),
         tool("buch_retention_hold", "Set a deletion ban on an entry (e.g. open tax audit). Logged in the audit table.", json!({ "id": {"type":"integer"}, "actor": {"type":"string"}, "reason": {"type":"string"} }), &["id", "actor", "reason"]),
-        tool("buch_retention_release", "Release a deletion ban. Logged in the audit table.", json!({ "id": {"type":"integer"}, "actor": {"type":"string"}, "reason": {"type":"string"} }), &["id", "actor", "reason"]),
+        tool("buch_retention_release", "Release a deletion ban. Logged in the audit table. A person's decision: refused over MCP; use the window or `buchcraft retention release`.", json!({ "id": {"type":"integer"}, "actor": {"type":"string"}, "reason": {"type":"string"} }), &["id", "actor", "reason"]),
         tool("buch_retention_profile", "Get or set the retention country profile (DE 8y/10y, AT 7y, UK 6y, US 3y). Omit country to read.", json!({ "country": {"type":"string","enum":["DE","AT","UK","US"]} }), &[]),
         tool("buch_journal", "Journal for a date range, optionally one Belegkreis.", json!({ "from": {"type":"string"}, "to": {"type":"string"}, "kreis": {"type":"string"}, "limit": {"type":"integer"} }), &["from", "to"]),
         tool("buch_balance", "Saldenliste (debit, credit, balance per account) for a date range.", range, &["from", "to"]),
