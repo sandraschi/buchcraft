@@ -1,0 +1,184 @@
+# 日本語 (ja) catalog for BuchCraft (buchcraft-app).
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+# Same format as storytold/craft-i18n.
+	Overview	概要
+	Bank inbox	銀行受信箱
+	Book entry	仕訳入力
+	Journal	仕訳帳
+	Trial balance	試算表
+	Account ledger	総勘定元帳
+	VAT return (U30)	付加価値税申告 (U30)
+	Drafts	下書き
+	LLM & Settings	LLM と設定
+	DEMO	デモ
+	Chat (Ctrl+J)	チャット (Ctrl+J)
+	closed	締め済み
+	Month:	月:
+	Ready.	準備完了。
+	The ledger, the bank inbox, and the VAT worksheet.	元帳、銀行受信箱、付加価値税計算シート。
+	Accounts inserted: {n}	勘定科目を追加しました: {n}
+	Demo company loaded (October 2026)	デモ会社を読み込みました (2026年10月)
+	Booked {beleg}	記帳済み {beleg}
+	Imported: {imported} / duplicates: {duplicates}	取込: {imported} / 重複: {duplicates}
+	Reversal {beleg}	反対仕訳 {beleg}
+	Draft booked {beleg}	下書きを記帳しました {beleg}
+	Draft discarded	下書きを破棄しました
+	Drafts: {drafted} / rejected: {rejected}	下書き: {drafted} / 却下: {rejected}
+	Month closed: {month}	月次締め完了: {month}
+	Hold {beleg}	保存ロック {beleg}
+	Released {beleg}	ロック解除 {beleg}
+	Choose an account	勘定科目を選択してください
+	Choose a contra account	相手勘定を選択してください
+	Empty ledger	元帳は空です
+	No entries yet. Seed the chart of accounts, or load the demo company.	仕訳がまだありません。勘定科目表を作成するか、デモ会社を読み込んでください。
+	Seed EKR chart	EKR勘定科目表を作成
+	Load demo company	デモ会社を読み込む
+	Bank (2800)	銀行 (2800)
+	Revenue (month)	月次売上
+	Expenses (month)	月次費用
+	VAT payable	納付予定消費税
+	Revenue and expenses, last 6 months	売上と費用 (直近6か月)
+	Bank inbox: {n} open lines	銀行受信箱: 未処理 {n} 件
+	Open drafts: {n}	未処理の下書き: {n}
+	Entries this month: {n}	今月の仕訳件数: {n}
+	max {amount}	最大 {amount}
+	Bank inbox: unbooked statement lines	銀行受信箱: 未記帳の明細行
+	Choose account and tax key, then book. The amount is gross; the VAT line is split off.	勘定科目と税区分を選択して記帳します。金額は税込で、消費税行が自動分離されます。
+	Import CSV:	CSV インポート:
+	Import	インポート
+	Everything is booked.	すべて記帳済みです。
+	Date	日付
+	Partner	取引先
+	Reference	摘要
+	Amount	金額
+	Account	勘定科目
+	Account...	勘定科目...
+	Tax	税
+	Tax key	税区分
+	Book	記帳
+	New entry (gross)	新規仕訳 (税込)
+	The account gets the net amount, the tax line is generated, the contra account gets minus gross.	勘定科目に税抜額が計上され、税行が生成され、相手勘定にマイナス税込額が入ります。
+	Document cycle	伝票区分
+	Description	摘要
+	Contra account	相手勘定
+	Gross	税込額
+	Net	税抜額
+	No entries this month.	今月の仕訳はありません。
+	[reversed]	[取消済]
+	[hold]	[保存ロック]
+	tax line	税行
+	Reason:	理由:
+	Book reversal	反対仕訳を記帳
+	Reverse...	取消...
+	Retained until {date}	保存期限: {date}
+	Legal hold active (GoBD/BAO)	法的保存ロック有効 (GoBD/BAO)
+	Name:	氏名:
+	Hold	ロック
+	Release	解除
+	Release...	解除...
+	Hold...	ロック...
+	Name	名称
+	Debit	借方
+	Credit	貸方
+	Balance	残高
+	Total	合計
+	Opening balance: {amount}	期首残高: {amount}
+	Document	伝票番号
+	VAT return pre-fill (U30)	付加価値税申告書 事前入力 (U30)
+	KZ	項目コード
+	Field	項目
+	Pre-filled from booked entries. Not a filing: check before submitting in FinanzOnline. Positive KZ 095 = payable.	記帳済み仕訳からの事前集計です。申告提出ではありません。FinanzOnline 送信前に確認してください。KZ 095 が正の値 = 納付額。
+	This month is closed.	この月は締め済みです。
+	I want to close this month (cannot be undone)	この月を締めることに同意します (取消不可)
+	Close month	月次締めを実行
+	Total supplies and services	課税資産の譲渡等の総額
+	of which 13 %	うち 13 %
+	of which 20 %	うち 20 %
+	of which 10 %	うち 10 %
+	Input VAT	仕入控除税額
+	Input VAT, intra-EU acquisitions	EU域内取得に係る仕入控除税額
+	Intra-EU acquisitions, total	EU域内取得 合計
+	Intra-EU acquisitions 20 %	EU域内取得 20 %
+	Payable (+) / credit (-)	納付額 (+) / 還付額 (-)
+	Drafts from other craft apps	他の Craft アプリからの下書き
+	Fetch inbox	受信箱を取得
+	No open drafts.	未処理の下書きはありません。
+	Discard	破棄
+	No VAT on this line	この行は非課税
+	Sales 20 %	売上 20 %
+	Sales 10 %	売上 10 %
+	Sales 13 %	売上 13 %
+	Purchases 20 %, input tax	仕入 20 % (仕入税額控除)
+	Purchases 10 %, input tax	仕入 10 % (仕入税額控除)
+	Purchases 13 %, input tax	仕入 13 % (仕入税額控除)
+	Goods bought from another EU country (intra-EU acquisition), 20 %	他のEU加盟国からの商品購入 (域内取得) 20 %
+	Service from a business abroad, tax passes to you (reverse charge), 20 %	海外事業者からの役務提供 (リバースチャージ) 20 %
+	Goods sold to a business in another EU country, exempt	他のEU加盟国事業者への商品販売 (免税)
+	Goods exported to a third country, exempt	第三国への商品輸出 (免税)
+	Sales of an exempt small business	免税小規模事業者の売上
+	Service to a business abroad, not taxable in Austria	海外事業者への役務提供 (オーストリア国外不課税)
+	Appearance & language	外観と言語
+	Language	言語
+	Choose the interface language for all views, menus, and tooltips.	すべての画面、メニュー、ツールチップの表示言語を選択します。
+	LLM & chat settings (discovery, BYOK & agentic IDEs)	LLM・チャット設定 (自動検出・BYOK・エージェントIDE)
+	No blind 'llama3': scans the real local models (Ollama / LM Studio), uses env keys or BYOK, and shows the MCP connection for agentic IDEs.	固定の 'llama3' は使いません。実際のローカルモデル (Ollama / LM Studio) を検出し、環境変数キーまたは BYOK を利用し、エージェントIDE向けの MCP 接続を表示します。
+	1. Local LLMs & env keys	1. ローカル LLM と環境変数キー
+	Scanning...	スキャン中...
+	Scan now	今すぐスキャン
+	ONLINE ({n} models)	オンライン ({n} モデル)
+	OFFLINE	オフライン
+	Click a model to select it:	モデルをクリックして選択:
+	Environment API keys:	環境変数 API キー:
+	SET	設定済み
+	Looking for local models and environment keys...	ローカルモデルと環境変数キーを検索中...
+	2. Active provider & BYOK	2. 使用プロバイダーと BYOK
+	Ollama (Local)	Ollama (ローカル)
+	LM Studio (Local)	LM Studio (ローカル)
+	Google Gemini (Cloud)	Google Gemini (クラウド)
+	OpenAI-Compatible	OpenAI 互換
+	Anthropic	Anthropic
+	Presets:	プリセット:
+	Gemini models:	Gemini モデル:
+	Base URL:	ベース URL:
+	Model:	モデル:
+	API Key (BYOK):	API キー (BYOK):
+	empty = use the env key (if set)	空欄 = 環境変数キーを使用 (設定時)
+	Local: no API key needed.	ローカル: API キーは不要です。
+	BYOK key entered.	BYOK キーが入力されています。
+	Env key found (fine to leave this empty).	環境変数キーを検出しました (空欄のままで問題ありません)。
+	No API key found: enter one (BYOK) or set the env key.	API キーが見つかりません。BYOK を入力するか環境変数キーを設定してください。
+	Let the chat call tools	チャットからのツール実行を許可
+	Save chat transcripts locally (.jsonl)	チャット履歴をローカル保存 (.jsonl)
+	Extra system note:	追加システムメモ:
+	Testing...	テスト中...
+	Test connection	接続テスト
+	Save settings	設定を保存
+	Saved.	保存しました。
+	Error: {error}	エラー: {error}
+	Test failed: {error}	テスト失敗: {error}
+	3. Working with agentic IDEs (MCP)	3. エージェント IDE 連携 (MCP)
+	BuchCraft ships a complete stdio MCP server (tools + bundled skills). Antigravity, Claude and Cursor need no separate API key:	BuchCraft には完全な stdio MCP サーバー (ツール + 同梱スキル) が含まれています。Antigravity、Claude、Cursor では別途 API キー不要です:
+	Command: {cmd}	コマンド: {cmd}
+	Hello! I am the BuchCraft advisor (with EKR/UGB skill). Ask me e.g.:\n- 'What is a closing entry?'\n- 'Which account do I book office supplies with 20% input VAT to?'\n- 'Show me the current status and open bank lines.'\n- 'How does the VAT return (U30) work in BuchCraft?'	こんにちは！EKR/UGB スキルを備えた BuchCraft アドバイザーです。例えば次のように聞いてください:\n- '決算整理仕訳とは何ですか？'\n- '20% 仕入税額控除の事務用品はどの勘定科目に記帳しますか？'\n- '現在のステータスと未処理の銀行明細を見せてください。'\n- 'BuchCraft での付加価値税申告 (U30) の仕組みは？'
+	Reached the limit of 6 tool rounds.	ツール実行回数の上限 (6回) に達しました。
+	[Tool {tool} result]: {result}	[ツール {tool} の結果]: {result}
+	BuchCraft advisor	BuchCraft アドバイザー
+	Normal	通常
+	Max	最大
+	Clear	クリア
+	Auto / Settings...	自動 / 設定...
+	Tools	ツール
+	View prompt	プロンプトを表示
+	Note: the chat sends bookkeeping data to {provider}.	注意: チャットは会計データを {provider} に送信します。
+	You	あなた
+	Tool	ツール
+	BuchCraft	BuchCraft
+	Confirm write action: {tool}	書き込み操作を確認: {tool}
+	Allow once	今回のみ許可
+	Deny	拒否
+	Denied by user.	ユーザーによって拒否されました。
+	Retry	再試行
+	Thinking...	考え中...
+	Send	送信
+	A question about bookkeeping, closing entries, EKR, U30...	簿記、決算仕訳、EKR、U30 について質問...
+	Chat preprompt (skills + live status)	チャット事前プロンプト (スキル + 現在の状態)

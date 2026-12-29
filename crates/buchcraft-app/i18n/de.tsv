@@ -1,17 +1,147 @@
-# Deutsch (de) catalog for BuchCraft (buchcraft-app): the chat dock and the LLM settings page.
+# Deutsch (de) catalog for BuchCraft (buchcraft-app).
 # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
-#   context  usually empty. `{name}` placeholders must appear in both columns (in any order).
-#   escapes  \n  \t  \\  inside a column.
-# Same format as storytold/craft-i18n; read by craft_biz_ui::catalog.
-	LLM & chat settings (discovery, BYOK & agentic IDEs)	LLM & Chat Einstellungen (Discovery, BYOK & Agentic DE)
+# Same format as storytold/craft-i18n.
+	Overview	Übersicht
+	Bank inbox	Bank-Eingang
+	Book entry	Buchen
+	Journal	Journal
+	Trial balance	Saldenliste
+	Account ledger	Kontoblatt
+	VAT return (U30)	UVA (U30)
+	Drafts	Entwürfe
+	LLM & Settings	LLM & Einstellungen
+	DEMO	DEMO
+	Chat (Ctrl+J)	Chat (Ctrl+J)
+	closed	geschlossen
+	Month:	Monat:
+	Ready.	Bereit.
+	The ledger, the bank inbox, and the VAT worksheet.	Das Hauptbuch, der Bank-Eingang und die UVA-Vorlage.
+	Accounts inserted: {n}	Konten angelegt: {n}
+	Demo company loaded (October 2026)	Demo-Firma geladen (Oktober 2026)
+	Booked {beleg}	Gebucht {beleg}
+	Imported: {imported} / duplicates: {duplicates}	Importiert: {imported} / Duplikate: {duplicates}
+	Reversal {beleg}	Storno {beleg}
+	Draft booked {beleg}	Entwurf gebucht {beleg}
+	Draft discarded	Entwurf verworfen
+	Drafts: {drafted} / rejected: {rejected}	Entwürfe: {drafted} / abgelehnt: {rejected}
+	Month closed: {month}	Monat abgeschlossen: {month}
+	Hold {beleg}	Sperre {beleg}
+	Released {beleg}	Freigegeben {beleg}
+	Choose an account	Konto wählen
+	Choose a contra account	Gegenkonto wählen
+	Empty ledger	Leeres Buch
+	No entries yet. Seed the chart of accounts, or load the demo company.	Noch keine Buchungen. Kontenplan anlegen und loslegen, oder die Demo-Firma laden.
+	Seed EKR chart	EKR-Kontenplan anlegen
+	Load demo company	Demo-Firma laden
+	Bank (2800)	Bank (2800)
+	Revenue (month)	Erlöse Monat
+	Expenses (month)	Aufwand Monat
+	VAT payable	USt-Zahllast
+	Revenue and expenses, last 6 months	Erlöse und Aufwand, letzte 6 Monate
+	Bank inbox: {n} open lines	Bank-Eingang: {n} offene Zeilen
+	Open drafts: {n}	Offene Entwürfe: {n}
+	Entries this month: {n}	Buchungen im Monat: {n}
+	max {amount}	Max. {amount}
+	Bank inbox: unbooked statement lines	Bank-Eingang: offene Kontoauszugszeilen
+	Choose account and tax key, then book. The amount is gross; the VAT line is split off.	Konto und Steuerschlüssel wählen, dann buchen. Der Betrag ist brutto; die Vorsteuer wird abgespalten.
+	Import CSV:	CSV importieren:
+	Import	Importieren
+	Everything is booked.	Alles gebucht.
+	Date	Datum
+	Partner	Partner
+	Reference	Text
+	Amount	Betrag
+	Account	Konto
+	Account...	Konto...
+	Tax	Steuer
+	Tax key	Steuerschlüssel
+	Book	Buchen
+	New entry (gross)	Neue Buchung (brutto)
+	The account gets the net amount, the tax line is generated, the contra account gets minus gross.	Konto bekommt den Nettobetrag, die Steuerzeile wird erzeugt, das Gegenkonto bekommt minus brutto.
+	Document cycle	Belegkreis
+	Description	Text
+	Contra account	Gegenkonto
+	Gross	Brutto
+	Net	Netto
+	No entries this month.	Keine Buchungen in diesem Monat.
+	[reversed]	[storniert]
+	[hold]	[Sperre]
+	tax line	Steuerzeile
+	Reason:	Grund:
+	Book reversal	Storno buchen
+	Reverse...	Stornieren...
+	Retained until {date}	Aufbewahrung bis {date}
+	Legal hold active (GoBD/BAO)	Löschsperre aktiv (GoBD/BAO)
+	Name:	Name:
+	Hold	Sperren
+	Release	Freigeben
+	Release...	Freigeben...
+	Hold...	Sperren...
+	Name	Bezeichnung
+	Debit	Soll
+	Credit	Haben
+	Balance	Saldo
+	Total	Summe
+	Opening balance: {amount}	Anfangssaldo: {amount}
+	Document	Beleg
+	VAT return pre-fill (U30)	Umsatzsteuervoranmeldung (U30)
+	KZ	KZ
+	Field	Bezeichnung
+	Pre-filled from booked entries. Not a filing: check before submitting in FinanzOnline. Positive KZ 095 = payable.	Vorbefüllung aus den Buchungen. Keine Abgabe: vor dem Einreichen in FinanzOnline prüfen. Positive KZ 095 = Zahllast.
+	This month is closed.	Dieser Monat ist abgeschlossen.
+	I want to close this month (cannot be undone)	Ich will diesen Monat abschließen (nicht umkehrbar)
+	Close month	Monat abschließen
+	Total supplies and services	Gesamtbetrag Lieferungen und Leistungen
+	of which 13 %	davon 13 %
+	of which 20 %	davon 20 %
+	of which 10 %	davon 10 %
+	Input VAT	Vorsteuer
+	Input VAT, intra-EU acquisitions	Vorsteuer aus ig. Erwerb
+	Intra-EU acquisitions, total	ig. Erwerbe gesamt
+	Intra-EU acquisitions 20 %	ig. Erwerbe 20 %
+	Payable (+) / credit (-)	Zahllast (+) / Gutschrift (-)
+	Drafts from other craft apps	Entwürfe aus anderen Craft-Apps
+	Fetch inbox	Eingang abholen
+	No open drafts.	Keine offenen Entwürfe.
+	Discard	Verwerfen
+	No VAT on this line	Keine USt auf dieser Zeile
+	Sales 20 %	Umsatz 20 %
+	Sales 10 %	Umsatz 10 %
+	Sales 13 %	Umsatz 13 %
+	Purchases 20 %, input tax	Einkauf 20 %, Vorsteuer
+	Purchases 10 %, input tax	Einkauf 10 %, Vorsteuer
+	Purchases 13 %, input tax	Einkauf 13 %, Vorsteuer
+	Goods bought from another EU country (intra-EU acquisition), 20 %	Wareneinkauf aus einem anderen EU-Land (ig. Erwerb), 20 %
+	Service from a business abroad, tax passes to you (reverse charge), 20 %	Leistung aus dem Ausland, Übergang der Steuerschuld (Reverse Charge), 20 %
+	Goods sold to a business in another EU country, exempt	Warenlieferung an ein Unternehmen in einem anderen EU-Land, steuerfrei
+	Goods exported to a third country, exempt	Warenausfuhr in ein Drittland, steuerfrei
+	Sales of an exempt small business	Umsätze eines unecht befreiten Kleinunternehmens
+	Service to a business abroad, not taxable in Austria	Leistung an ein Unternehmen im Ausland, in Österreich nicht steuerbar
+	Appearance & language	Darstellung & Sprache
+	Language	Sprache
+	Choose the interface language for all views, menus, and tooltips.	Wähle die Oberflächensprache für alle Ansichten, Menüs und Hinweise.
+	LLM & chat settings (discovery, BYOK & agentic IDEs)	LLM & Chat Einstellungen (Discovery, BYOK & Agentic IDEs)
 	No blind 'llama3': scans the real local models (Ollama / LM Studio), uses env keys or BYOK, and shows the MCP connection for agentic IDEs.	Kein blindes 'llama3' - scannt echte lokale Modelle (Ollama / LM Studio), nutzt Env-Keys oder BYOK, und zeigt die MCP-Anbindung für Agentic IDEs.
 	1. Local LLMs & env keys	1. Lokale LLMs & Env-Keys
 	Scanning...	Scanne...
 	Scan now	Jetzt scannen
+	ONLINE ({n} models)	ONLINE ({n} Modelle)
+	OFFLINE	OFFLINE
 	Click a model to select it:	Klicke ein Modell zum Auswählen:
+	Environment API keys:	Umgebungs-API-Keys:
+	SET	GESETZT
 	Looking for local models and environment keys...	Suche lokale Modelle und Environment-Keys...
 	2. Active provider & BYOK	2. Aktiver Provider & BYOK
+	Ollama (Local)	Ollama (Lokal)
+	LM Studio (Local)	LM Studio (Lokal)
+	Google Gemini (Cloud)	Google Gemini (Cloud)
+	OpenAI-Compatible	OpenAI-kompatibel
+	Anthropic	Anthropic
+	Presets:	Vorlagen:
 	Gemini models:	Gemini Modelle:
+	Base URL:	Basis-URL:
+	Model:	Modell:
+	API Key (BYOK):	API-Key (BYOK):
 	empty = use the env key (if set)	leer = Env-Key nutzen (falls gesetzt)
 	Local: no API key needed.	Lokal - kein API-Key erforderlich.
 	BYOK key entered.	BYOK-Key eingetragen.
@@ -24,23 +154,31 @@
 	Test connection	Verbindung testen
 	Save settings	Einstellungen speichern
 	Saved.	Gespeichert.
-	3. Working with agentic IDEs (MCP)	3. Coop mit Agentic DE (MCP)
-	BuchCraft ships a complete stdio MCP server (tools + bundled skills). Antigravity, Claude and Cursor need no separate API key:	BuchCraft bringt einen vollständigen stdio MCP-Server mit (Tools + Bundled Skills). In Antigravity / Claude / Cursor ist kein separater API-Key nötig:
-	ONLINE ({n} models)	ONLINE ({n} Modelle)
 	Error: {error}	Fehler: {error}
 	Test failed: {error}	Test fehlgeschlagen: {error}
+	3. Working with agentic IDEs (MCP)	3. Zusammenarbeit mit Agentic IDEs (MCP)
+	BuchCraft ships a complete stdio MCP server (tools + bundled skills). Antigravity, Claude and Cursor need no separate API key:	BuchCraft bringt einen vollständigen stdio MCP-Server mit (Tools + Bundled Skills). In Antigravity, Claude und Cursor ist kein separater API-Key nötig:
+	Command: {cmd}	Befehl: {cmd}
+	Hello! I am the BuchCraft advisor (with EKR/UGB skill). Ask me e.g.:\n- 'What is a closing entry?'\n- 'Which account do I book office supplies with 20% input VAT to?'\n- 'Show me the current status and open bank lines.'\n- 'How does the VAT return (U30) work in BuchCraft?'	Hallo! Ich bin der BuchCraft-Berater (mit EKR/UGB-Skill). Frag mich z.B.:\n- 'Was ist eine Abschlussbuchung?'\n- 'Auf welches Konto buche ich Büromaterial mit 20% VSt?'\n- 'Zeig mir den aktuellen Status und offene Bankzeilen.'\n- 'Wie funktioniert die UVA (U30) in BuchCraft?'
 	Reached the limit of 6 tool rounds.	Maximale Tool-Runden (6) erreicht.
+	[Tool {tool} result]: {result}	[Tool {tool} Ergebnis]: {result}
 	BuchCraft advisor	BuchCraft Berater
+	Normal	Normal
+	Max	Max
 	Clear	Leeren
 	Auto / Settings...	Automatisch / Einstellungen...
+	Tools	Tools
 	View prompt	Prompt ansehen
+	Note: the chat sends bookkeeping data to {provider}.	Hinweis: Chat sendet Buchungsdaten an {provider}.
+	You	Du
+	Tool	Tool
+	BuchCraft	BuchCraft
+	Confirm write action: {tool}	Schreib-Aktion bestätigen: {tool}
 	Allow once	Einmal erlauben
 	Deny	Ablehnen
+	Denied by user.	Vom Benutzer abgelehnt.
 	Retry	Erneut versuchen
-	LLM & Settings	LLM & Einstellungen
 	Thinking...	Denke nach...
 	Send	Senden
 	A question about bookkeeping, closing entries, EKR, U30...	Frage zur Buchhaltung, Abschlussbuchung, EKR, U30...
 	Chat preprompt (skills + live status)	Chat Preprompt (Skills + Live Status)
-	Note: the chat sends bookkeeping data to {provider}.	Hinweis: Chat sendet Buchungsdaten an {provider}.
-	Confirm write action: {tool}	Schreib-Aktion bestätigen: {tool}
