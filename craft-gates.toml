@@ -1,0 +1,5 @@
+[app]
+name = "buchcraft"
+crate_ui = "buchcraft-app"
+key_model = "english"
+locales_offered = ["en", "de", "fr", "es", "ja", "ko", "zh"]
