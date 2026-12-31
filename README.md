@@ -2,7 +2,7 @@
 
 ## Screenshots, Demo Videos & Walkthroughs
 
-> **Under Construction:** Full `egui` screenshots, demo videos, and interactive walkthroughs are currently under construction.
+> **Under Construction:** Demo videos and interactive walkthroughs are currently under construction. Screenshots: see [Desktop app](#desktop-app).
 
 ![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)
 ![Rust 1.90+](https://img.shields.io/badge/rust-1.90%2B-orange?logo=rust)
@@ -33,23 +33,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1
 
 Installs the Windows app and the CLI (Start Menu shortcut, CLI on the user PATH). `-RegisterClients` also registers the MCP exe with the IDEs that are installed. `-Clients cursor,claude-desktop` limits that list. `-Mcpb` installs the Claude Desktop extension bundle.
 
-## What is real in v0.3.0
+## Features in v0.4.0
 
 | Feature | State |
 |---|---|
-| EKR chart (seed + own accounts) | Real. Seed numbers are a starting point; check them against your Steuerberater's chart. |
-| Balanced entries, integer cents | Real. Sum of lines must be exactly zero. |
-| VAT keys U20/U10/U13/V20/V10/V13/IGE20, RC20 (reverse charge on services from abroad), IGL, EXP, KU, NSTB | Real. You book NET lines with a key; the engine adds the tax line. You cannot book VAT twice. Import VAT has no key yet. |
-| Immutability + Storno | Real. SQLite triggers block UPDATE/DELETE on booked rows; corrections are linked Storno entries. |
-| Month close | Real. Bookings dated in a closed month are refused. |
-| Saldenliste, Kontoblatt, journal | Real. |
-| U30 pre-fill (KZ 000/006/022/029/060/065/070/072/095) | Real computation from booked entries. Not a filing. |
-| Bank CSV import | Real parser with German/English header aliases, dedup on re-import. **Not yet verified against a real George export.** |
-| Drafts from other craft apps (bus) | Real for `asset.depreciation_due`, verified end to end with assetcraft (`afa --emit` -> draft -> approve -> booked). Drafts book only on approval. |
-| Retention lock & legal hold (GoBD/BAO) | Real. Per-entry `retention_until` (DE 8y/10y, AT 7y/22y, UK 6y, US 3y), append-only legal hold audit table, `RETENTION_LOCKED` guards, journal `[Sperre]`/`[hold]` dialog. |
-| Demo company | Labelled demo (`demo: true` everywhere), only on an empty ledger. |
-| Desktop app (egui) + embeddable lib | Real: overview with KPIs and 6-month chart, bank inbox (pick account + tax key, book), gross booking form with live net/tax preview, journal with Storno and retention hold/release dialog, Saldenliste, Kontoblatt, U30 with month close, drafts, File/Edit/View/Window/Help menu bar. De/En, light/dark. Also exposes `buchcraft-app` as an embeddable library for SMBCraft. No egui_kittest golden snapshots yet. |
-| Packaging & distribution | Real: NSIS installer (`buchcraft-0.3.0-setup.exe`), portable zip, plain binaries (`buchcraft-app.exe`, `buchcraft.exe`), `.mcpb` bundle (`buchcraft-v0.2.1.mcpb`), and `SHA256SUMS.txt` published in GitHub Releases (`v0.2.1`). |
+| EKR chart (seed + own accounts) | Implemented. Seed numbers are a starting point; check them against your Steuerberater's chart. |
+| Balanced entries, integer cents | Implemented. Sum of lines must be exactly zero. |
+| VAT keys U20/U10/U13/V20/V10/V13/IGE20, RC20 (reverse charge on services from abroad), IGL, EXP, KU, NSTB | Partial. You book NET lines with a key; the engine adds the tax line. You cannot book VAT twice. Import VAT has no key yet. |
+| Immutability + Storno | Implemented. SQLite triggers block UPDATE/DELETE on booked rows; corrections are linked Storno entries. |
+| Month close | Implemented. Bookings dated in a closed month are refused. |
+| Saldenliste, Kontoblatt, journal | Implemented. |
+| U30 pre-fill (KZ 000/006/022/029/060/065/070/072/095) | Implemented: computed from booked entries. Not a filing. |
+| Bank CSV import | Partial. Parser with German/English header aliases, dedup on re-import. **Not yet verified against a real George export.** |
+| Drafts from other craft apps (bus) | Implemented for `asset.depreciation_due`, verified end to end with assetcraft (`afa --emit` -> draft -> approve -> booked). Drafts book only on approval. |
+| Retention lock & legal hold (GoBD/BAO) | Implemented. Per-entry `retention_until` (DE 8y/10y, AT 7y/22y, UK 6y, US 3y), append-only legal hold audit table, `RETENTION_LOCKED` guards, journal `[Sperre]`/`[hold]` dialog. |
+| Demo company | Implemented. Labelled demo (`demo: true` everywhere), only on an empty ledger. |
+| Desktop app (egui) + embeddable lib | Implemented: overview with KPIs and 6-month chart, bank inbox (pick account + tax key, book), gross booking form with live net/tax preview, journal with Storno and retention hold/release dialog, Saldenliste, Kontoblatt, U30 with month close, drafts, File/Edit/View/Window/Help menu bar. Seven languages (all but English and German machine translated; menu bar English or German only), light/dark. Also exposes `buchcraft-app` as an embeddable library for SMBCraft. No egui_kittest golden snapshots yet. |
+| Packaging & distribution | Implemented: NSIS installer (`buchcraft-0.4.0-setup.exe`), portable zip, plain binaries (`buchcraft-app.exe`, `buchcraft.exe`), `.mcpb` bundle (`buchcraft-v0.4.0.mcpb`), and `SHA256SUMS.txt` published in GitHub Releases. |
+| Gesellschafter-Verrechnungskonto watch | Planned, see below. |
 
 ## Planned: Gesellschafter-Verrechnungskonto watch (not built)
 
@@ -123,4 +124,4 @@ File tools (`buch_bank_import`, `buch_export_csv`) only work inside
 ## Gates
 
 `just ci` = clippy `-D warnings` (unwrap/expect/panic denied), tests, fmt.
-v0.3.0: 36 tests (including the docs/TOOLS.md sync test), live MCP stdio probe verified (stdout pure JSON-RPC). `just docs` regenerates docs/TOOLS.md.
+v0.4.0: 45 tests (including the docs/TOOLS.md sync test), live MCP stdio probe verified (stdout pure JSON-RPC). `just docs` regenerates docs/TOOLS.md.

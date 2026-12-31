@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-12-31
 
+- New: seven languages (English, German, French, Spanish, Japanese, Korean, Chinese), chosen in the top bar or under LLM & Settings. All except English and German are machine translated and not yet reviewed; the menu bar is English or German only.
+- New: tax keys for reverse charge on services from abroad (`RC20`), goods to EU businesses (`IGL`), export (`EXP`), exempt small businesses (`KU`) and services taxed abroad (`NSTB`). An older ledger gets the tax accounts they need when it is next opened.
+- Changed: an AI assistant connected over MCP can no longer approve a draft or lift a deletion ban. A person does that in the window or on the command line.
+- Fixed: The programs start on a Windows without the Visual C++ runtime. Before, they needed `VCRUNTIME140.dll` and did not start on a fresh Windows.
+- Fixed: No black console window beside the app.
 Built on craft-biz v0.3.13.
 
 - Seven languages: English, German, French, Spanish, Japanese, Korean and Chinese, chosen in the top bar or under LLM & Settings. Before, the window had German and English only. French, Spanish, Japanese, Korean and Chinese are machine translated and not yet reviewed. The menu bar (File, Edit, View, Window, Help) still shows German or English only.
