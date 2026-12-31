@@ -12,7 +12,7 @@ use craft_biz::deadline::month_end;
 use craft_biz::ekr::{AccountKind, TaxDirection, TaxKey};
 use craft_biz::Money;
 use craft_biz_ui::bookend::{self, Bar, Spec};
-use craft_biz_ui::i18n::{locale_selector, AppLocale};
+use craft_biz_ui::i18n::AppLocale;
 use eframe::egui::{self, Color32, ColorImage, RichText};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -598,7 +598,22 @@ impl BuchApp {
                 {
                     self.dark = !self.dark;
                 }
-                if locale_selector(ui, "buchcraft_top_lang", &mut self.locale_state.locale) {
+                // Drawn here, not with craft-biz-ui's `locale_selector`: that one has no
+                // accessible name, and a screen reader would announce only "JA".
+                let before = self.locale_state.locale;
+                let picker = egui::ComboBox::from_id_salt("buchcraft_top_lang")
+                    .selected_text(before.short_badge())
+                    .width(56.0)
+                    .show_ui(ui, |ui| {
+                        for &loc in AppLocale::all() {
+                            let label = format!("{}  {}", loc.short_badge(), loc.display_name());
+                            let _ = ui.selectable_value(&mut self.locale_state.locale, loc, label);
+                        }
+                    });
+                picker.response.widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::Role::ComboBox, true, tr("Language"))
+                });
+                if self.locale_state.locale != before {
                     self.locale_state.save();
                     i18n::set_active(self.locale_state.locale.code());
                 }
