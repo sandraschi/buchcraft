@@ -1,3 +1,4 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! `buchcraft-app`: the BuchCraft desktop window.
 //!
 //! Flags: `--db PATH`, `--lang en|de|fr|es|ja|ko|zh`, `--dark`, `--view NAME`, `--month YYYY-MM`,
