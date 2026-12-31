@@ -1,10 +1,14 @@
+use crate::i18n;
 use buchcraft_core::llm::{
     append_chat_transcript, build_preprompt, call_llm_turn, execute_tool_call, is_read_only_tool,
     load_llm_config, ChatMessage, LlmConfig, LlmTurnOutput, PendingToolCall,
 };
 use buchcraft_core::Ctx;
-use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, RichText, ScrollArea, Stroke, Ui};
+use craft_biz_ui::skins::{self, SkinPalette};
+use eframe::egui::{self, CornerRadius, Frame, Margin, RichText, ScrollArea, Stroke, Ui};
 use std::sync::mpsc::{self, Receiver};
+
+const WELCOME_MSG_KEY: &str = "Hello! I am the BuchCraft advisor (with EKR/UGB skill). Ask me e.g.:\n- 'What is a closing entry?'\n- 'Which account do I book office supplies with 20% input VAT to?'\n- 'Show me the current status and open bank lines.'\n- 'How does the VAT return (U30) work in BuchCraft?'";
 
 pub enum ChatWorkerMsg {
     TurnDone(Result<LlmTurnOutput, String>),
@@ -36,7 +40,7 @@ impl Default for ChatDockState {
             input: String::new(),
             messages: vec![ChatMessage {
                 role: "assistant".into(),
-                content: "Hallo! Ich bin der BuchCraft-Berater (mit EKR/UGB-Skill). Frag mich z.B.:\n- 'Was ist eine Abschlussbuchung?'\n- 'Auf welches Konto buche ich Büromaterial mit 20% VSt?'\n- 'Zeig mir den aktuellen Status und offene Bankzeilen.'\n- 'Wie funktioniert die UVA (U30) in BuchCraft?'".into(),
+                content: WELCOME_MSG_KEY.into(),
                 tool_name: None,
                 tool_args: None,
                 tool_result: None,
@@ -83,8 +87,7 @@ impl ChatDockState {
                 Ok(LlmTurnOutput::ToolCalls(tcs)) => {
                     if let Some(tc) = tcs.into_iter().next() {
                         if self.tool_rounds >= 6 {
-                            self.last_error =
-                                Some(crate::tr("Reached the limit of 6 tool rounds.").into());
+                            self.last_error = Some(i18n::t("Reached the limit of 6 tool rounds."));
                             self.tool_rounds = 0;
                             return;
                         }
@@ -121,7 +124,10 @@ impl ChatDockState {
         };
         let msg = ChatMessage {
             role: "tool".into(),
-            content: format!("[Tool {} Ergebnis]: {}", tc.name, out),
+            content: i18n::tf(
+                "[Tool {tool} result]: {result}",
+                &[("tool", &tc.name), ("result", &out)],
+            ),
             tool_name: Some(tc.name.clone()),
             tool_args: Some(tc.arguments.clone()),
             tool_result: Some(out),
@@ -178,22 +184,37 @@ impl ChatDockState {
         ui: &mut Ui,
         ctx: &mut Ctx,
         active_view: &str,
+        palette: &SkinPalette,
         mut on_mutated: impl FnMut(),
     ) {
         ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
         ui.horizontal(|ui| {
-            ui.heading(crate::tr("BuchCraft advisor"));
+            skins::status_led(
+                ui,
+                if self.busy {
+                    palette.accent_warn
+                } else if self.last_error.is_some() {
+                    palette.accent_b
+                } else {
+                    palette.accent_ok
+                },
+            );
+            ui.heading(i18n::t("BuchCraft advisor"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.small_button("X").clicked() {
                     self.open = false;
                 }
                 if ui
-                    .small_button(if self.maximized { "Normal" } else { "Max" })
+                    .small_button(if self.maximized {
+                        i18n::t("Normal")
+                    } else {
+                        i18n::t("Max")
+                    })
                     .clicked()
                 {
                     self.maximized = !self.maximized;
                 }
-                if ui.small_button(crate::tr("Clear")).clicked() {
+                if ui.small_button(i18n::t("Clear")).clicked() {
                     self.messages.truncate(1);
                     self.last_error = None;
                     self.pending_confirm = None;
@@ -203,16 +224,16 @@ impl ChatDockState {
 
         ui.horizontal_wrapped(|ui| {
             let model_txt = if self.cfg.model.trim().is_empty() {
-                crate::tr("Auto / Settings...")
+                i18n::t("Auto / Settings...")
             } else {
-                self.cfg.model.as_str()
+                self.cfg.model.clone()
             };
-            let pill = format!("{} | {}", self.cfg.provider.label(), model_txt);
+            let pill = format!("{} | {}", i18n::t(self.cfg.provider.label()), model_txt);
             if ui.small_button(pill).clicked() {
                 self.open_settings_requested = true;
             }
-            ui.checkbox(&mut self.cfg.tools_enabled, "Tools");
-            if ui.small_button(crate::tr("View prompt")).clicked() {
+            ui.checkbox(&mut self.cfg.tools_enabled, i18n::t("Tools"));
+            if ui.small_button(i18n::t("View prompt")).clicked() {
                 let prep = build_preprompt(ctx, active_view, &self.cfg.user_extra_prompt);
                 self.last_preprompt = prep.full_text;
                 self.last_tokens = prep.estimated_tokens;
@@ -221,42 +242,29 @@ impl ChatDockState {
             ui.label(
                 RichText::new(format!("~{} tok / 16k", self.last_tokens))
                     .small()
-                    .weak(),
+                    .color(palette.text_secondary),
             );
         });
 
         if !self.cfg.provider.is_local(&self.cfg.base_url) {
+            let prov_label = i18n::t(self.cfg.provider.label());
             ui.colored_label(
-                Color32::from_rgb(210, 140, 40),
-                crate::trf(
+                palette.accent_warn,
+                i18n::tf(
                     "Note: the chat sends bookkeeping data to {provider}.",
-                    &[("provider", &self.cfg.provider.label())],
+                    &[("provider", &prov_label)],
                 ),
             );
         }
 
         ui.separator();
 
-        let dark = ui.visuals().dark_mode;
-        let (card_bg, card_alt, border, user_col, tool_col, assistant_col) = if dark {
-            (
-                Color32::from_rgb(30, 34, 44),
-                Color32::from_rgb(24, 28, 36),
-                Color32::from_rgb(65, 75, 95),
-                Color32::from_rgb(130, 190, 255),
-                Color32::from_rgb(110, 210, 150),
-                Color32::from_rgb(235, 240, 248),
-            )
-        } else {
-            (
-                Color32::from_rgb(246, 248, 252),
-                Color32::from_rgb(238, 244, 238),
-                Color32::from_rgb(205, 212, 224),
-                Color32::from_rgb(24, 90, 180),
-                Color32::from_rgb(25, 125, 65),
-                Color32::from_rgb(20, 24, 32),
-            )
-        };
+        let card_bg = palette.card_fill;
+        let card_alt = palette.chassis;
+        let border = palette.card_border;
+        let user_col = palette.accent_a;
+        let tool_col = palette.accent_ok;
+        let assistant_col = palette.text_primary;
 
         ScrollArea::vertical()
             .id_salt("buch_chat_scroll")
@@ -265,9 +273,14 @@ impl ChatDockState {
             .show(ui, |ui| {
                 for m in &self.messages {
                     let (prefix, color, fill) = match m.role.as_str() {
-                        "user" => ("Du", user_col, card_alt),
-                        "tool" => ("Tool", tool_col, card_alt),
-                        _ => ("BuchCraft", assistant_col, card_bg),
+                        "user" => (i18n::t("You"), user_col, card_alt),
+                        "tool" => (i18n::t("Tool"), tool_col, card_alt),
+                        _ => (i18n::t("BuchCraft"), assistant_col, card_bg),
+                    };
+                    let body = if m.content == WELCOME_MSG_KEY {
+                        i18n::t(WELCOME_MSG_KEY)
+                    } else {
+                        m.content.clone()
                     };
                     Frame::new()
                         .fill(fill)
@@ -276,32 +289,32 @@ impl ChatDockState {
                         .inner_margin(Margin::same(8))
                         .show(ui, |ui| {
                             ui.label(RichText::new(prefix).size(11.5).strong().color(color));
-                            ui.label(&m.content);
+                            ui.label(RichText::new(body).color(palette.text_primary));
                         });
                     ui.add_space(5.0);
                 }
 
                 if let Some(tc) = self.pending_confirm.clone() {
-                    Frame::group(ui.style()).show(ui, |ui| {
+                    skins::skin_card(ui, palette, |ui| {
                         ui.label(
-                            RichText::new(crate::trf(
+                            RichText::new(i18n::tf(
                                 "Confirm write action: {tool}",
                                 &[("tool", &tc.name)],
                             ))
                             .strong()
-                            .color(Color32::from_rgb(220, 150, 40)),
+                            .color(palette.accent_warn),
                         );
                         ui.label(tc.arguments.to_string());
                         ui.horizontal(|ui| {
-                            if ui.button(crate::tr("Allow once")).clicked() {
+                            if ui.button(i18n::t("Allow once")).clicked() {
                                 self.pending_confirm = None;
                                 self.run_tool_and_continue(ctx, active_view, &tc, &mut on_mutated);
                             }
-                            if ui.button(crate::tr("Deny")).clicked() {
+                            if ui.button(i18n::t("Deny")).clicked() {
                                 self.pending_confirm = None;
                                 self.messages.push(ChatMessage {
                                     role: "tool".into(),
-                                    content: "Vom Benutzer abgelehnt.".into(),
+                                    content: i18n::t("Denied by user."),
                                     tool_name: Some(tc.name),
                                     tool_args: None,
                                     tool_result: None,
@@ -313,17 +326,17 @@ impl ChatDockState {
                 }
 
                 if let Some(err) = self.last_error.clone() {
-                    Frame::group(ui.style()).show(ui, |ui| {
+                    skins::skin_card(ui, palette, |ui| {
                         ui.colored_label(
-                            Color32::from_rgb(210, 60, 60),
-                            crate::trf("Error: {error}", &[("error", &err)]),
+                            palette.accent_b,
+                            i18n::tf("Error: {error}", &[("error", &err)]),
                         );
                         ui.horizontal(|ui| {
-                            if ui.small_button(crate::tr("Retry")).clicked() {
+                            if ui.small_button(i18n::t("Retry")).clicked() {
                                 self.last_error = None;
                                 self.spawn_turn(ctx, active_view);
                             }
-                            if ui.small_button(crate::tr("LLM & Settings")).clicked() {
+                            if ui.small_button(i18n::t("LLM & Settings")).clicked() {
                                 self.open_settings_requested = true;
                             }
                         });
@@ -335,17 +348,17 @@ impl ChatDockState {
         if self.busy {
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label(crate::tr("Thinking..."));
+                ui.label(i18n::t("Thinking..."));
             });
         }
 
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let send_clicked = ui
-                .add_enabled(!self.busy, egui::Button::new(crate::tr("Send")))
+                .add_enabled(!self.busy, egui::Button::new(i18n::t("Send")))
                 .clicked();
             let resp = ui.add(
                 egui::TextEdit::singleline(&mut self.input)
-                    .hint_text(crate::tr(
+                    .hint_text(i18n::t(
                         "A question about bookkeeping, closing entries, EKR, U30...",
                     ))
                     .desired_width(ui.available_width()),
@@ -357,7 +370,7 @@ impl ChatDockState {
         });
 
         if self.show_prompt_modal {
-            egui::Window::new(crate::tr("Chat preprompt (skills + live status)"))
+            egui::Window::new(i18n::t("Chat preprompt (skills + live status)"))
                 .open(&mut self.show_prompt_modal)
                 .default_width(600.0)
                 .show(ui.ctx(), |ui| {

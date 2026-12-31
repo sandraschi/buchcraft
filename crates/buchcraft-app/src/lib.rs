@@ -3,6 +3,7 @@
 
 pub mod app;
 mod chat_dock;
+pub mod i18n;
 mod settings_view;
 
 pub use app::{BuchApp, MonthSel, Shot, View};
@@ -11,20 +12,15 @@ use buchcraft_core::{dispatch, Command, Confinement, Ctx};
 use buchcraft_store::Ledger;
 use craft_biz::bus::Bus;
 use std::path::PathBuf;
-use std::sync::LazyLock;
 
-/// BuchCraft's German catalog (English is the key; craft-i18n format).
-static DE: LazyLock<craft_biz_ui::catalog::Catalog> =
-    LazyLock::new(|| craft_biz_ui::catalog::Catalog::german(include_str!("../i18n/de.tsv")));
-
-/// `en` in the selected language.
-pub(crate) fn tr(en: &'static str) -> &'static str {
-    DE.tr(en)
+/// `en` in the active language.
+pub(crate) fn tr(en: &str) -> String {
+    i18n::t(en)
 }
 
-/// `en` in the selected language with its `{name}` placeholders filled.
+/// `en` in the active language with its `{name}` placeholders filled.
 pub(crate) fn trf(en: &str, args: &[(&str, &dyn std::fmt::Display)]) -> String {
-    DE.trf(en, args)
+    i18n::tf(en, args)
 }
 
 pub fn default_db() -> PathBuf {
@@ -60,43 +56,4 @@ pub fn open(db_path: PathBuf) -> Result<BuchApp, String> {
         let _ = dispatch(&mut ctx, Command::DemoSeed);
     }
     Ok(BuchApp::new(ctx, db_path.display().to_string()))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn german_catalog_is_clean_and_covers_every_looked_up_text() -> Result<(), String> {
-        if !DE.problems().is_empty() {
-            return Err(format!("de.tsv: {:?}", DE.problems()));
-        }
-        let mut missing = Vec::new();
-        for code in [
-            include_str!("chat_dock.rs"),
-            include_str!("settings_view.rs"),
-        ] {
-            let code = code.split("#[cfg(test)]").next().unwrap_or(code);
-            for call in ["tr(\"", "trf(\""] {
-                for (i, _) in code.match_indices(call) {
-                    // `push_str("` and the like end in `tr("` too: skip them.
-                    let before = code[..i].chars().next_back();
-                    if before.is_some_and(|c| c.is_alphanumeric() || c == '_') {
-                        continue;
-                    }
-                    let rest = &code[i + call.len()..];
-                    let Some(end) = rest.find('"') else { continue };
-                    let en = &rest[..end];
-                    if !DE.has(en) {
-                        missing.push(en.to_string());
-                    }
-                }
-            }
-        }
-        if missing.is_empty() {
-            Ok(())
-        } else {
-            Err(format!("no German for: {missing:?}"))
-        }
-    }
 }

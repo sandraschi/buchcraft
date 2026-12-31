@@ -3,15 +3,16 @@
 
 use crate::chat_dock::ChatDockState;
 use crate::settings_view::{ui_llm_settings, SettingsState};
+use crate::{i18n, tr, trf};
 use buchcraft_core::{dispatch, Command, Ctx};
 use buchcraft_store::{Account, Balances, BankTx, Draft, Entry, Kreis, LedgerRow, U30Report};
 use chrono::{Datelike, Local, NaiveDate};
 use craft_biz::at::{format_date_de, parse_date};
 use craft_biz::deadline::month_end;
 use craft_biz::ekr::{AccountKind, TaxDirection, TaxKey};
-use craft_biz::i18n::Locale;
 use craft_biz::Money;
 use craft_biz_ui::bookend::{self, Bar, Spec};
+use craft_biz_ui::i18n::{locale_selector, AppLocale};
 use eframe::egui::{self, Color32, ColorImage, RichText};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -58,66 +59,17 @@ impl View {
         }
     }
 
-    fn label(self, l: Locale) -> &'static str {
-        let de = l == Locale::De;
+    fn label(self) -> String {
         match self {
-            View::Overview => {
-                if de {
-                    "Übersicht"
-                } else {
-                    "Overview"
-                }
-            }
-            View::BankInbox => {
-                if de {
-                    "Bank-Eingang"
-                } else {
-                    "Bank inbox"
-                }
-            }
-            View::NewEntry => {
-                if de {
-                    "Buchen"
-                } else {
-                    "Book entry"
-                }
-            }
-            View::Journal => "Journal",
-            View::Balances => {
-                if de {
-                    "Saldenliste"
-                } else {
-                    "Trial balance"
-                }
-            }
-            View::AccountLedger => {
-                if de {
-                    "Kontoblatt"
-                } else {
-                    "Account ledger"
-                }
-            }
-            View::U30 => {
-                if de {
-                    "UVA (U30)"
-                } else {
-                    "VAT return (U30)"
-                }
-            }
-            View::Drafts => {
-                if de {
-                    "Entwürfe"
-                } else {
-                    "Drafts"
-                }
-            }
-            View::LlmSettings => {
-                if de {
-                    "LLM & Einstellungen"
-                } else {
-                    "LLM & Settings"
-                }
-            }
+            View::Overview => tr("Overview"),
+            View::BankInbox => tr("Bank inbox"),
+            View::NewEntry => tr("Book entry"),
+            View::Journal => tr("Journal"),
+            View::Balances => tr("Trial balance"),
+            View::AccountLedger => tr("Account ledger"),
+            View::U30 => tr("VAT return (U30)"),
+            View::Drafts => tr("Drafts"),
+            View::LlmSettings => tr("LLM & Settings"),
         }
     }
 }
@@ -284,8 +236,8 @@ const TAX_CHOICES: [Option<TaxKey>; 13] = [
 ];
 
 /// What a key is for, shown when the pointer rests on it.
-fn tax_hint(t: Option<TaxKey>) -> &'static str {
-    t.map_or("No VAT on this line", TaxKey::label)
+fn tax_hint(t: Option<TaxKey>) -> String {
+    t.map_or_else(|| tr("No VAT on this line"), |k| tr(k.label()))
 }
 
 fn tax_label(t: Option<TaxKey>) -> &'static str {
@@ -295,7 +247,6 @@ fn tax_label(t: Option<TaxKey>) -> &'static str {
 pub struct BuchApp {
     ctx: Ctx,
     db_label: String,
-    pub locale: Locale,
     pub dark: bool,
     pub view: View,
     pub month: MonthSel,
@@ -317,6 +268,8 @@ pub struct BuchApp {
     zoom: f32,
     chat: ChatDockState,
     settings: SettingsState,
+    pub skin: craft_biz_ui::skins::SkinState,
+    locale_state: craft_biz_ui::i18n::LocaleState,
 }
 
 impl BuchApp {
@@ -331,7 +284,6 @@ impl BuchApp {
         let mut app = BuchApp {
             ctx,
             db_label,
-            locale: Locale::from_env(),
             dark: false,
             view: View::Overview,
             month,
@@ -361,17 +313,11 @@ impl BuchApp {
             frame: 0,
             chat: ChatDockState::default(),
             settings: SettingsState::default(),
+            skin: craft_biz_ui::skins::SkinState::load("buchcraft"),
+            locale_state: craft_biz_ui::i18n::LocaleState::load("buchcraft"),
         };
         app.reload();
         app
-    }
-
-    fn t(&self, de: &'static str, en: &'static str) -> &'static str {
-        if self.locale == Locale::De {
-            de
-        } else {
-            en
-        }
     }
 
     fn fail(&mut self, e: impl std::fmt::Display) {
@@ -454,34 +400,20 @@ impl BuchApp {
     }
 
     fn apply(&mut self, a: Action) {
-        let de = self.locale == Locale::De;
         let result = match a {
             Action::SetView(v) => {
                 self.view = v;
                 return;
             }
-            Action::Seed => self.exec(Command::AccountsSeed).map(|v| {
-                format!(
-                    "{}: {}",
-                    if de {
-                        "Konten angelegt"
-                    } else {
-                        "Accounts inserted"
-                    },
-                    v["inserted"]
-                )
-            }),
+            Action::Seed => self
+                .exec(Command::AccountsSeed)
+                .map(|v| trf("Accounts inserted: {n}", &[("n", &v["inserted"])])),
             Action::Demo => self.exec(Command::DemoSeed).map(|_| {
                 self.month = MonthSel {
                     year: 2026,
                     month: 10,
                 };
-                (if de {
-                    "Demo-Firma geladen (Oktober 2026)"
-                } else {
-                    "Demo company loaded (October 2026)"
-                })
-                .to_string()
+                (tr("Demo company loaded (October 2026)")).to_string()
             }),
             Action::BankBook { id, account, tax } => {
                 self.bank_pick.remove(&id);
@@ -492,20 +424,19 @@ impl BuchApp {
                     description: None,
                 })
                 .map(|v| {
-                    format!(
-                        "{} {}",
-                        if de { "Gebucht" } else { "Booked" },
-                        v["beleg_nr"].as_str().unwrap_or("")
+                    trf(
+                        "Booked {beleg}",
+                        &[("beleg", &v["beleg_nr"].as_str().unwrap_or(""))],
                     )
                 })
             }
             Action::BankImport(path) => self.exec(Command::BankImport { path }).map(|v| {
-                format!(
-                    "{}: {} / {}: {}",
-                    if de { "Importiert" } else { "Imported" },
-                    v["imported"],
-                    if de { "Duplikate" } else { "duplicates" },
-                    v["duplicates"]
+                trf(
+                    "Imported: {imported} / duplicates: {duplicates}",
+                    &[
+                        ("imported", &v["imported"]),
+                        ("duplicates", &v["duplicates"]),
+                    ],
                 )
             }),
             Action::Reverse { id, reason } => {
@@ -515,67 +446,51 @@ impl BuchApp {
                     date: today,
                     reason,
                 })
-                .map(|v| format!("Storno {}", v["beleg_nr"].as_str().unwrap_or("")))
+                .map(|v| {
+                    trf(
+                        "Reversal {beleg}",
+                        &[("beleg", &v["beleg_nr"].as_str().unwrap_or(""))],
+                    )
+                })
             }
             Action::BookGross => self.book_form(),
             Action::ApproveDraft(id) => self.exec(Command::DraftApprove { id }).map(|v| {
-                format!(
-                    "{} {}",
-                    if de {
-                        "Entwurf gebucht"
-                    } else {
-                        "Draft booked"
-                    },
-                    v["beleg_nr"].as_str().unwrap_or("")
+                trf(
+                    "Draft booked {beleg}",
+                    &[("beleg", &v["beleg_nr"].as_str().unwrap_or(""))],
                 )
             }),
-            Action::DiscardDraft(id) => self.exec(Command::DraftDiscard { id }).map(|_| {
-                (if de {
-                    "Entwurf verworfen"
-                } else {
-                    "Draft discarded"
-                })
-                .to_string()
-            }),
+            Action::DiscardDraft(id) => self
+                .exec(Command::DraftDiscard { id })
+                .map(|_| (tr("Draft discarded")).to_string()),
             Action::DrainInbox => self.exec(Command::InboxDrain).map(|v| {
-                format!(
-                    "{}: {} / {}: {}",
-                    if de { "Entwürfe" } else { "Drafts" },
-                    v["drafted"].as_array().map_or(0, Vec::len),
-                    if de { "abgelehnt" } else { "rejected" },
-                    v["rejected"].as_array().map_or(0, Vec::len)
+                trf(
+                    "Drafts: {drafted} / rejected: {rejected}",
+                    &[
+                        ("drafted", &v["drafted"].as_array().map_or(0, Vec::len)),
+                        ("rejected", &v["rejected"].as_array().map_or(0, Vec::len)),
+                    ],
                 )
             }),
             Action::ClosePeriod(m) => {
                 self.close_confirm = false;
                 self.exec(Command::PeriodClose { month: m.clone() })
-                    .map(|_| {
-                        format!(
-                            "{} {m}",
-                            if de {
-                                "Monat abgeschlossen:"
-                            } else {
-                                "Month closed:"
-                            }
-                        )
-                    })
+                    .map(|_| trf("Month closed: {month}", &[("month", &m)]))
             }
             Action::SetHold { id, actor, reason } => self
                 .exec(Command::RetentionHold { id, actor, reason })
                 .map(|v| {
-                    format!(
-                        "{} {}",
-                        if de { "Sperre" } else { "Hold" },
-                        v["beleg_nr"].as_str().unwrap_or("")
+                    trf(
+                        "Hold {beleg}",
+                        &[("beleg", &v["beleg_nr"].as_str().unwrap_or(""))],
                     )
                 }),
             Action::ReleaseHold { id, actor, reason } => self
                 .exec(Command::RetentionRelease { id, actor, reason })
                 .map(|v| {
-                    format!(
-                        "{} {}",
-                        if de { "Freigegeben" } else { "Released" },
-                        v["beleg_nr"].as_str().unwrap_or("")
+                    trf(
+                        "Released {beleg}",
+                        &[("beleg", &v["beleg_nr"].as_str().unwrap_or(""))],
                     )
                 }),
         };
@@ -588,16 +503,8 @@ impl BuchApp {
     fn book_form(&mut self) -> Result<String, String> {
         let f = &self.form;
         let date = parse_date(&f.date).map_err(|e| e.to_string())?;
-        let account = f.account.ok_or(if self.locale == Locale::De {
-            "Konto wählen"
-        } else {
-            "choose an account"
-        })?;
-        let contra = f.contra.ok_or(if self.locale == Locale::De {
-            "Gegenkonto wählen"
-        } else {
-            "choose a contra account"
-        })?;
+        let account = f.account.ok_or(tr("Choose an account"))?;
+        let contra = f.contra.ok_or(tr("Choose a contra account"))?;
         let gross = Money::parse_de(&f.gross).map_err(|e| e.to_string())?;
         let cmd = Command::EntryBookGross {
             date,
@@ -612,14 +519,9 @@ impl BuchApp {
         let v = self.exec(cmd)?;
         self.form.description.clear();
         self.form.gross.clear();
-        Ok(format!(
-            "{} {}",
-            if self.locale == Locale::De {
-                "Gebucht"
-            } else {
-                "Booked"
-            },
-            v["beleg_nr"].as_str().unwrap_or("")
+        Ok(trf(
+            "Booked {beleg}",
+            &[("beleg", &v["beleg_nr"].as_str().unwrap_or(""))],
         ))
     }
 
@@ -642,10 +544,7 @@ impl BuchApp {
         width: f32,
     ) -> bool {
         let mut changed = false;
-        let text = value.map_or_else(
-            || self.t("Konto...", "Account...").to_string(),
-            |n| self.account_label(n),
-        );
+        let text = value.map_or_else(|| tr("Account...").to_string(), |n| self.account_label(n));
         let resp = egui::ComboBox::from_id_salt(id)
             .selected_text(text)
             .width(width)
@@ -665,11 +564,7 @@ impl BuchApp {
             })
             .response;
         resp.widget_info(|| {
-            egui::WidgetInfo::labeled(
-                egui::Role::ComboBox,
-                ui.is_enabled(),
-                self.t("Konto", "Account"),
-            )
+            egui::WidgetInfo::labeled(egui::Role::ComboBox, ui.is_enabled(), tr("Account"))
         });
         changed
     }
@@ -687,39 +582,25 @@ impl BuchApp {
                     .corner_radius(4)
                     .inner_margin(egui::Margin::symmetric(6, 2))
                     .show(ui, |ui| {
-                        ui.label(RichText::new("DEMO").color(Color32::WHITE).strong())
+                        ui.label(RichText::new(tr("DEMO")).color(Color32::WHITE).strong())
                     });
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
-                    .selectable_label(self.chat.open, "Chat (Ctrl+J)")
+                    .selectable_label(self.chat.open, tr("Chat (Ctrl+J)"))
                     .clicked()
                 {
                     self.chat.open = !self.chat.open;
                 }
                 if ui
-                    .button(if self.dark {
-                        self.t("Hell", "Light")
-                    } else {
-                        self.t("Dunkel", "Dark")
-                    })
+                    .button(if self.dark { tr("Light") } else { tr("Dark") })
                     .clicked()
                 {
                     self.dark = !self.dark;
                 }
-                if ui
-                    .button(if self.locale == Locale::De {
-                        "EN"
-                    } else {
-                        "DE"
-                    })
-                    .clicked()
-                {
-                    self.locale = if self.locale == Locale::De {
-                        Locale::En
-                    } else {
-                        Locale::De
-                    };
+                if locale_selector(ui, "buchcraft_top_lang", &mut self.locale_state.locale) {
+                    self.locale_state.save();
+                    i18n::set_active(self.locale_state.locale.code());
                 }
                 ui.separator();
                 if ui.button(">").clicked() {
@@ -728,11 +609,7 @@ impl BuchApp {
                 }
                 let closed = self.data.closed.contains(&self.month.label());
                 let label = if closed {
-                    format!(
-                        "{} ({})",
-                        self.month.label(),
-                        self.t("geschlossen", "closed")
-                    )
+                    format!("{} ({})", self.month.label(), tr("closed"))
                 } else {
                     self.month.label()
                 };
@@ -741,7 +618,7 @@ impl BuchApp {
                     self.month = self.month.prev();
                     self.dirty = true;
                 }
-                ui.label(self.t("Monat:", "Month:"));
+                ui.label(tr("Month:"));
             });
         });
     }
@@ -749,7 +626,7 @@ impl BuchApp {
     fn nav(&mut self, ui: &mut egui::Ui) {
         ui.add_space(8.0);
         for v in View::ALL {
-            let mut text = v.label(self.locale).to_string();
+            let mut text = v.label();
             if v == View::BankInbox && !self.data.bank.is_empty() {
                 text = format!("{text}  ({})", self.data.bank.len());
             }
@@ -770,53 +647,38 @@ impl BuchApp {
 
     fn view_overview(&mut self, ui: &mut egui::Ui) {
         if self.data.entries_total == 0 {
-            ui.heading(self.t("Leeres Buch", "Empty ledger"));
-            ui.label(self.t(
-                "Noch keine Buchungen. Kontenplan anlegen und loslegen, oder die Demo-Firma laden.",
+            ui.heading(tr("Empty ledger"));
+            ui.label(tr(
                 "No entries yet. Seed the chart of accounts, or load the demo company.",
             ));
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                if ui
-                    .button(self.t("EKR-Kontenplan anlegen", "Seed EKR chart"))
-                    .clicked()
-                {
+                if ui.button(tr("Seed EKR chart")).clicked() {
                     self.pending.push(Action::Seed);
                 }
-                if ui
-                    .button(self.t("Demo-Firma laden", "Load demo company"))
-                    .clicked()
-                {
+                if ui.button(tr("Load demo company")).clicked() {
                     self.pending.push(Action::Demo);
                 }
             });
             return;
         }
-        ui.heading(format!(
-            "{} {}",
-            self.t("Übersicht", "Overview"),
-            self.month.label()
-        ));
+        ui.heading(format!("{} {}", tr("Overview"), self.month.label()));
         ui.add_space(6.0);
         let k = self.data.kpi.clone();
         let cards = [
+            (tr("Bank (2800)"), k.bank, Color32::from_rgb(40, 110, 200)),
             (
-                self.t("Bank (2800)", "Bank (2800)"),
-                k.bank,
-                Color32::from_rgb(40, 110, 200),
-            ),
-            (
-                self.t("Erlöse Monat", "Revenue (month)"),
+                tr("Revenue (month)"),
                 k.revenue,
                 Color32::from_rgb(40, 150, 90),
             ),
             (
-                self.t("Aufwand Monat", "Expenses (month)"),
+                tr("Expenses (month)"),
                 k.expense,
                 Color32::from_rgb(214, 120, 30),
             ),
             (
-                self.t("USt-Zahllast", "VAT payable"),
+                tr("VAT payable"),
                 k.zahllast,
                 Color32::from_rgb(170, 60, 60),
             ),
@@ -833,58 +695,34 @@ impl BuchApp {
             }
         });
         ui.add_space(10.0);
-        ui.label(
-            RichText::new(self.t(
-                "Erlöse und Aufwand, letzte 6 Monate",
-                "Revenue and expenses, last 6 months",
-            ))
-            .strong(),
-        );
+        ui.label(RichText::new(tr("Revenue and expenses, last 6 months")).strong());
         trend_chart(ui, &self.data.trend);
         ui.add_space(10.0);
         ui.horizontal(|ui| {
             let n = self.data.bank.len();
             if n > 0
                 && ui
-                    .button(format!(
-                        "{} {n} {}",
-                        self.t("Bank-Eingang:", "Bank inbox:"),
-                        self.t("offene Zeilen", "open lines")
-                    ))
+                    .button(trf("Bank inbox: {n} open lines", &[("n", &n)]))
                     .clicked()
             {
                 self.pending.push(Action::SetView(View::BankInbox));
             }
             let dn = self.data.drafts.len();
-            if dn > 0
-                && ui
-                    .button(format!(
-                        "{} {dn}",
-                        self.t("Offene Entwürfe:", "Open drafts:")
-                    ))
-                    .clicked()
-            {
+            if dn > 0 && ui.button(trf("Open drafts: {n}", &[("n", &dn)])).clicked() {
                 self.pending.push(Action::SetView(View::Drafts));
             }
-            ui.label(format!(
-                "{}: {}",
-                self.t("Buchungen im Monat", "Entries this month"),
-                self.data.journal.len()
+            ui.label(trf(
+                "Entries this month: {n}",
+                &[("n", &self.data.journal.len())],
             ));
         });
     }
 
     fn view_bank(&mut self, ui: &mut egui::Ui) {
-        ui.heading(self.t(
-            "Bank-Eingang: offene Kontoauszugszeilen",
-            "Bank inbox: unbooked statement lines",
-        ));
-        ui.label(self.t(
-            "Konto und Steuerschlüssel wählen, dann buchen. Der Betrag ist brutto; die Vorsteuer wird abgespalten.",
-            "Choose account and tax key, then book. The amount is gross; the VAT line is split off.",
-        ));
+        ui.heading(tr("Bank inbox: unbooked statement lines"));
+        ui.label(tr("Choose account and tax key, then book. The amount is gross; the VAT line is split off."));
         ui.horizontal(|ui| {
-            ui.label(self.t("CSV importieren:", "Import CSV:"));
+            ui.label(tr("Import CSV:"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.import_path)
                     .desired_width(360.0)
@@ -893,7 +731,7 @@ impl BuchApp {
             if ui
                 .add_enabled(
                     !self.import_path.trim().is_empty(),
-                    egui::Button::new(self.t("Import", "Import")),
+                    egui::Button::new(tr("Import")),
                 )
                 .clicked()
             {
@@ -903,7 +741,7 @@ impl BuchApp {
         });
         ui.separator();
         if self.data.bank.is_empty() {
-            ui.label(self.t("Alles gebucht.", "Everything is booked."));
+            ui.label(tr("Everything is booked."));
             return;
         }
         let rows = self.data.bank.clone();
@@ -916,13 +754,13 @@ impl BuchApp {
                     .spacing([14.0, 8.0])
                     .show(ui, |ui| {
                         for h in [
-                            self.t("Datum", "Date"),
-                            self.t("Partner", "Partner"),
-                            self.t("Text", "Reference"),
-                            self.t("Betrag", "Amount"),
-                            self.t("Konto", "Account"),
-                            self.t("Steuer", "Tax"),
-                            "",
+                            tr("Date"),
+                            tr("Partner"),
+                            tr("Reference"),
+                            tr("Amount"),
+                            tr("Account"),
+                            tr("Tax"),
+                            String::new(),
                         ] {
                             ui.label(RichText::new(h).strong());
                         }
@@ -954,15 +792,12 @@ impl BuchApp {
                                 egui::WidgetInfo::labeled(
                                     egui::Role::ComboBox,
                                     ui.is_enabled(),
-                                    self.t("Steuer", "Tax key"),
+                                    tr("Tax key"),
                                 )
                             });
                             self.bank_pick.insert(t.id, pick);
                             if ui
-                                .add_enabled(
-                                    pick.0.is_some(),
-                                    egui::Button::new(self.t("Buchen", "Book")),
-                                )
+                                .add_enabled(pick.0.is_some(), egui::Button::new(tr("Book")))
                                 .clicked()
                             {
                                 if let Some(account) = pick.0 {
@@ -980,11 +815,8 @@ impl BuchApp {
     }
 
     fn view_new_entry(&mut self, ui: &mut egui::Ui) {
-        ui.heading(self.t("Neue Buchung (brutto)", "New entry (gross)"));
-        ui.label(self.t(
-            "Konto bekommt den Nettobetrag, die Steuerzeile wird erzeugt, das Gegenkonto bekommt minus brutto.",
-            "The account gets the net amount, the tax line is generated, the contra account gets minus gross.",
-        ));
+        ui.heading(tr("New entry (gross)"));
+        ui.label(tr("The account gets the net amount, the tax line is generated, the contra account gets minus gross."));
         ui.add_space(6.0);
         let mut account = self.form.account;
         let mut contra = self.form.contra;
@@ -992,39 +824,39 @@ impl BuchApp {
             .num_columns(2)
             .spacing([12.0, 8.0])
             .show(ui, |ui| {
-                let date_lbl = ui.label(self.t("Datum", "Date"));
+                let date_lbl = ui.label(tr("Date"));
                 ui.add(egui::TextEdit::singleline(&mut self.form.date).desired_width(120.0))
                     .labelled_by(date_lbl.id);
                 ui.end_row();
-                ui.label(self.t("Belegkreis", "Document cycle"));
+                ui.label(tr("Document cycle"));
                 ui.horizontal(|ui| {
                     for k in [Kreis::AR, Kreis::ER, Kreis::BK, Kreis::KA, Kreis::SO] {
                         ui.selectable_value(&mut self.form.kreis, k, k.as_str());
                     }
                 });
                 ui.end_row();
-                let desc_lbl = ui.label(self.t("Text", "Description"));
+                let desc_lbl = ui.label(tr("Description"));
                 ui.add(egui::TextEdit::singleline(&mut self.form.description).desired_width(360.0))
                     .labelled_by(desc_lbl.id);
                 ui.end_row();
-                ui.label(self.t("Konto", "Account"));
+                ui.label(tr("Account"));
                 if self.account_combo(ui, "form_account", &mut account, 300.0) {
                     self.form.tax = account
                         .and_then(|n| self.data.accounts.iter().find(|a| a.number == n))
                         .and_then(|a| a.default_tax_key);
                 }
                 ui.end_row();
-                ui.label(self.t("Gegenkonto", "Contra account"));
+                ui.label(tr("Contra account"));
                 self.account_combo(ui, "form_contra", &mut contra, 300.0);
                 ui.end_row();
-                ui.label(self.t("Brutto", "Gross"));
+                ui.label(tr("Gross"));
                 ui.add(
                     egui::TextEdit::singleline(&mut self.form.gross)
                         .desired_width(120.0)
                         .hint_text("1.200,00"),
                 );
                 ui.end_row();
-                let tax_lbl = ui.label(self.t("Steuer", "Tax key"));
+                let tax_lbl = ui.label(tr("Tax key"));
                 egui::ComboBox::from_id_salt("form_tax")
                     .selected_text(tax_label(self.form.tax))
                     .show_ui(ui, |ui| {
@@ -1050,9 +882,9 @@ impl BuchApp {
                 ui.label(
                     RichText::new(format!(
                         "{} {}   {} {}",
-                        self.t("Netto", "Net"),
+                        tr("Net"),
                         net.format_eur(),
-                        self.t("Steuer", "Tax"),
+                        tr("Tax"),
                         tax.format_eur()
                     ))
                     .monospace(),
@@ -1060,22 +892,15 @@ impl BuchApp {
             }
         }
         ui.add_space(6.0);
-        if ui
-            .button(RichText::new(self.t("Buchen", "Book")).strong())
-            .clicked()
-        {
+        if ui.button(RichText::new(tr("Book")).strong()).clicked() {
             self.pending.push(Action::BookGross);
         }
     }
 
     fn view_journal(&mut self, ui: &mut egui::Ui) {
-        ui.heading(format!(
-            "{} {}",
-            self.t("Journal", "Journal"),
-            self.month.label()
-        ));
+        ui.heading(format!("{} {}", tr("Journal"), self.month.label()));
         if self.data.journal.is_empty() {
-            ui.label(self.t("Keine Buchungen in diesem Monat.", "No entries this month."));
+            ui.label(tr("No entries this month."));
             return;
         }
         let entries = self.data.journal.clone();
@@ -1098,10 +923,12 @@ impl BuchApp {
                         total.format_de()
                     );
                     if e.reversed_by_id.is_some() {
-                        head.push_str(self.t("   [storniert]", "   [reversed]"));
+                        head.push_str("   ");
+                        head.push_str(&tr("[reversed]"));
                     }
                     if e.legal_hold {
-                        head.push_str(self.t("   [Sperre]", "   [hold]"));
+                        head.push_str("   ");
+                        head.push_str(&tr("[hold]"));
                     }
                     egui::CollapsingHeader::new(RichText::new(head).monospace())
                         .id_salt(("entry", e.id))
@@ -1117,10 +944,7 @@ impl BuchApp {
                                         ui.label(&l.account_name);
                                         money_label(ui, l.amount);
                                         ui.label(match (&l.tax_key, l.is_tax) {
-                                            (Some(k), true) => format!(
-                                                "{k} ({})",
-                                                self.t("Steuerzeile", "tax line")
-                                            ),
+                                            (Some(k), true) => format!("{k} ({})", tr("tax line")),
                                             (Some(k), false) => k.clone(),
                                             _ => String::new(),
                                         });
@@ -1128,9 +952,9 @@ impl BuchApp {
                                     }
                                 });
                             if e.reversed_by_id.is_none() && e.reverses_id.is_none() {
-                                let l_reason = self.t("Grund:", "Reason:");
-                                let l_book = self.t("Storno buchen", "Book reversal");
-                                let l_start = self.t("Stornieren...", "Reverse...");
+                                let l_reason = tr("Reason:");
+                                let l_book = tr("Book reversal");
+                                let l_start = tr("Reverse...");
                                 let mut reverse_with: Option<String> = None;
                                 let mut start = false;
                                 match &mut self.storno {
@@ -1166,29 +990,23 @@ impl BuchApp {
                             }
                             // Retention: always visible, hold/release behind one dialog.
                             {
-                                let date_str = if self.locale == Locale::De {
+                                let date_str = if self.locale_state.locale.is_de() {
                                     format_date_de(e.retention_until)
                                 } else {
                                     e.retention_until.to_string()
                                 };
-                                ui.label(format!(
-                                    "{} {date_str}",
-                                    self.t("Aufbewahrung bis", "Retained until")
-                                ));
+                                ui.label(trf("Retained until {date}", &[("date", &date_str)]));
                                 if e.legal_hold {
-                                    ui.label(self.t(
-                                        "Löschsperre aktiv (GoBD/BAO)",
-                                        "Legal hold active (GoBD/BAO)",
-                                    ));
+                                    ui.label(tr("Legal hold active (GoBD/BAO)"));
                                 }
-                                let l_actor = self.t("Name:", "Name:");
-                                let l_reason = self.t("Grund:", "Reason:");
-                                let l_hold = self.t("Sperren", "Hold");
-                                let l_release = self.t("Freigeben", "Release");
+                                let l_actor = tr("Name:");
+                                let l_reason = tr("Reason:");
+                                let l_hold = tr("Hold");
+                                let l_release = tr("Release");
                                 let l_start = if e.legal_hold {
-                                    self.t("Freigeben...", "Release...")
+                                    tr("Release...")
                                 } else {
-                                    self.t("Sperren...", "Hold...")
+                                    tr("Hold...")
                                 };
                                 let mut done_with: Option<(String, String, bool)> = None;
                                 let mut start = false;
@@ -1258,11 +1076,7 @@ impl BuchApp {
     }
 
     fn view_balances(&mut self, ui: &mut egui::Ui) {
-        ui.heading(format!(
-            "{} {}",
-            self.t("Saldenliste", "Trial balance"),
-            self.month.label()
-        ));
+        ui.heading(format!("{} {}", tr("Trial balance"), self.month.label()));
         let Some(b) = self.data.balances.clone() else {
             return;
         };
@@ -1275,11 +1089,11 @@ impl BuchApp {
                     .spacing([18.0, 6.0])
                     .show(ui, |ui| {
                         for h in [
-                            self.t("Konto", "Account"),
-                            self.t("Bezeichnung", "Name"),
-                            self.t("Soll", "Debit"),
-                            self.t("Haben", "Credit"),
-                            self.t("Saldo", "Balance"),
+                            tr("Account"),
+                            tr("Name"),
+                            tr("Debit"),
+                            tr("Credit"),
+                            tr("Balance"),
                         ] {
                             ui.label(RichText::new(h).strong());
                         }
@@ -1293,7 +1107,7 @@ impl BuchApp {
                             ui.end_row();
                         }
                         ui.label("");
-                        ui.label(RichText::new(self.t("Summe", "Total")).strong());
+                        ui.label(RichText::new(tr("Total")).strong());
                         ui.label(
                             RichText::new(b.total_debit.format_de())
                                 .monospace()
@@ -1315,11 +1129,7 @@ impl BuchApp {
     }
 
     fn view_account_ledger(&mut self, ui: &mut egui::Ui) {
-        ui.heading(format!(
-            "{} {}",
-            self.t("Kontoblatt", "Account ledger"),
-            self.month.label()
-        ));
+        ui.heading(format!("{} {}", tr("Account ledger"), self.month.label()));
         let mut acc = Some(self.ledger_account);
         if self.account_combo(ui, "ledger_account", &mut acc, 320.0) {
             if let Some(a) = acc {
@@ -1328,10 +1138,9 @@ impl BuchApp {
             }
         }
         ui.label(
-            RichText::new(format!(
-                "{}: {}",
-                self.t("Anfangssaldo", "Opening balance"),
-                self.data.ledger_opening.format_eur()
+            RichText::new(trf(
+                "Opening balance: {amount}",
+                &[("amount", &self.data.ledger_opening.format_eur())],
             ))
             .monospace(),
         );
@@ -1345,11 +1154,11 @@ impl BuchApp {
                     .spacing([16.0, 6.0])
                     .show(ui, |ui| {
                         for h in [
-                            self.t("Datum", "Date"),
-                            self.t("Beleg", "Document"),
-                            self.t("Text", "Description"),
-                            self.t("Betrag", "Amount"),
-                            self.t("Saldo", "Balance"),
+                            tr("Date"),
+                            tr("Document"),
+                            tr("Description"),
+                            tr("Amount"),
+                            tr("Balance"),
                         ] {
                             ui.label(RichText::new(h).strong());
                         }
@@ -1369,10 +1178,7 @@ impl BuchApp {
     fn view_u30(&mut self, ui: &mut egui::Ui) {
         ui.heading(format!(
             "{} {}",
-            self.t(
-                "Umsatzsteuervoranmeldung (U30)",
-                "VAT return pre-fill (U30)"
-            ),
+            tr("VAT return pre-fill (U30)"),
             self.month.label()
         ));
         let Some(u) = self.data.u30.clone() else {
@@ -1383,47 +1189,31 @@ impl BuchApp {
             .num_columns(3)
             .spacing([18.0, 6.0])
             .show(ui, |ui| {
-                for h in [
-                    "KZ",
-                    self.t("Bezeichnung", "Field"),
-                    self.t("Betrag", "Amount"),
-                ] {
+                for h in [tr("KZ"), tr("Field"), tr("Amount")] {
                     ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
                 for (kz, v) in &u.kz {
                     let strong = kz == "095";
                     ui.label(RichText::new(kz).monospace().strong());
-                    ui.label(kz_label(kz, self.locale));
+                    ui.label(kz_label(kz));
                     let t = RichText::new(v.format_eur()).monospace();
                     ui.label(if strong { t.strong().size(17.0) } else { t });
                     ui.end_row();
                 }
             });
         ui.add_space(6.0);
-        ui.label(RichText::new(self.t(
-            "Vorbefüllung aus den Buchungen. Keine Abgabe: vor dem Einreichen in FinanzOnline prüfen. Positive KZ 095 = Zahllast.",
-            "Pre-filled from booked entries. Not a filing: check before submitting in FinanzOnline. Positive KZ 095 = payable.",
-        )).weak());
+        ui.label(RichText::new(tr("Pre-filled from booked entries. Not a filing: check before submitting in FinanzOnline. Positive KZ 095 = payable.")).weak());
         ui.add_space(10.0);
         let label = self.month.label();
         if self.data.closed.contains(&label) {
-            ui.label(
-                RichText::new(self.t("Dieser Monat ist abgeschlossen.", "This month is closed."))
-                    .strong(),
-            );
+            ui.label(RichText::new(tr("This month is closed.")).strong());
         } else {
-            let confirm_label = self.t(
-                "Ich will diesen Monat abschließen (nicht umkehrbar)",
-                "I want to close this month (cannot be undone)",
-            );
+            let confirm_label = tr("I want to close this month (cannot be undone)");
             ui.horizontal(|ui| {
                 ui.checkbox(&mut self.close_confirm, confirm_label);
                 if ui
-                    .add_enabled(
-                        self.close_confirm,
-                        egui::Button::new(self.t("Monat abschließen", "Close month")),
-                    )
+                    .add_enabled(self.close_confirm, egui::Button::new(tr("Close month")))
                     .clicked()
                 {
                     self.pending.push(Action::ClosePeriod(label.clone()));
@@ -1433,15 +1223,9 @@ impl BuchApp {
     }
 
     fn view_drafts(&mut self, ui: &mut egui::Ui) {
-        ui.heading(self.t(
-            "Entwürfe aus anderen Craft-Apps",
-            "Drafts from other craft apps",
-        ));
+        ui.heading(tr("Drafts from other craft apps"));
         ui.horizontal(|ui| {
-            if ui
-                .button(self.t("Eingang abholen", "Fetch inbox"))
-                .clicked()
-            {
+            if ui.button(tr("Fetch inbox")).clicked() {
                 self.pending.push(Action::DrainInbox);
             }
             ui.label(
@@ -1452,7 +1236,7 @@ impl BuchApp {
         });
         ui.separator();
         if self.data.drafts.is_empty() {
-            ui.label(self.t("Keine offenen Entwürfe.", "No open drafts."));
+            ui.label(tr("No open drafts."));
             return;
         }
         let drafts = self.data.drafts.clone();
@@ -1478,10 +1262,10 @@ impl BuchApp {
                     );
                 }
                 ui.horizontal(|ui| {
-                    if ui.button(self.t("Buchen", "Book")).clicked() {
+                    if ui.button(tr("Book")).clicked() {
                         self.pending.push(Action::ApproveDraft(d.id));
                     }
-                    if ui.button(self.t("Verwerfen", "Discard")).clicked() {
+                    if ui.button(tr("Discard")).clicked() {
                         self.pending.push(Action::DiscardDraft(d.id));
                     }
                 });
@@ -1547,73 +1331,18 @@ fn money_label(ui: &mut egui::Ui, m: Money) {
     });
 }
 
-fn kz_label(kz: &str, l: Locale) -> &'static str {
-    let de = l == Locale::De;
+fn kz_label(kz: &str) -> String {
     match kz {
-        "000" => {
-            if de {
-                "Gesamtbetrag Lieferungen und Leistungen"
-            } else {
-                "Total supplies and services"
-            }
-        }
-        "006" => {
-            if de {
-                "davon 13 %"
-            } else {
-                "of which 13 %"
-            }
-        }
-        "022" => {
-            if de {
-                "davon 20 %"
-            } else {
-                "of which 20 %"
-            }
-        }
-        "029" => {
-            if de {
-                "davon 10 %"
-            } else {
-                "of which 10 %"
-            }
-        }
-        "060" => {
-            if de {
-                "Vorsteuer"
-            } else {
-                "Input VAT"
-            }
-        }
-        "065" => {
-            if de {
-                "Vorsteuer aus ig. Erwerb"
-            } else {
-                "Input VAT, intra-EU acquisitions"
-            }
-        }
-        "070" => {
-            if de {
-                "ig. Erwerbe gesamt"
-            } else {
-                "Intra-EU acquisitions, total"
-            }
-        }
-        "072" => {
-            if de {
-                "ig. Erwerbe 20 %"
-            } else {
-                "Intra-EU acquisitions 20 %"
-            }
-        }
-        "095" => {
-            if de {
-                "Zahllast (+) / Gutschrift (-)"
-            } else {
-                "Payable (+) / credit (-)"
-            }
-        }
-        _ => "",
+        "000" => tr("Total supplies and services"),
+        "006" => tr("of which 13 %"),
+        "022" => tr("of which 20 %"),
+        "029" => tr("of which 10 %"),
+        "060" => tr("Input VAT"),
+        "065" => tr("Input VAT, intra-EU acquisitions"),
+        "070" => tr("Intra-EU acquisitions, total"),
+        "072" => tr("Intra-EU acquisitions 20 %"),
+        "095" => tr("Payable (+) / credit (-)"),
+        _ => String::new(),
     }
 }
 
@@ -1666,7 +1395,10 @@ fn trend_chart(ui: &mut egui::Ui, trend: &[(String, Money, Money)]) {
     painter.text(
         rect.left_top() + egui::vec2(4.0, 2.0),
         egui::Align2::LEFT_TOP,
-        "max ".to_string() + &Money::from_cents(max as i64).format_eur(),
+        trf(
+            "max {amount}",
+            &[("amount", &Money::from_cents(max as i64).format_eur())],
+        ),
         egui::FontId::proportional(12.0),
         stroke_color,
     );
@@ -1675,15 +1407,16 @@ fn trend_chart(ui: &mut egui::Ui, trend: &[(String, Money, Money)]) {
 impl BuchApp {
     fn paint_menu(&mut self, ui: &mut egui::Ui) {
         let docs = bookend::repo_docs(env!("CARGO_MANIFEST_DIR"));
+        let description = tr("The ledger, the bank inbox, and the VAT worksheet.");
         let spec = Spec {
             name: "BuchCraft",
             version: env!("CARGO_PKG_VERSION"),
-            description: "The ledger, the bank inbox, and the VAT worksheet.",
+            description: &description,
             repository: "https://github.com/sandraschi/buchcraft",
             docs: &docs,
             dark: self.dark,
             zoom: self.zoom,
-            lang_de: self.locale == Locale::De,
+            lang_de: self.locale_state.locale.is_de(),
             file: Vec::new(),
             view: Vec::new(),
             middle: Vec::new(),
@@ -1696,7 +1429,7 @@ impl BuchApp {
             self.zoom = zoom;
         }
         if let Some(de) = change.lang_de {
-            self.locale = if de { Locale::De } else { Locale::En };
+            self.set_lang_de(de);
         }
     }
 }
@@ -1741,8 +1474,19 @@ impl BuchApp {
         self.view = view;
     }
 
+    /// One of the seven languages, for this run. It is saved only when the user picks it.
+    pub fn set_app_locale(&mut self, locale: AppLocale) {
+        self.locale_state.locale = locale;
+        i18n::set_active(locale.code());
+    }
+
+    /// The host's German/English switch. A language the user picked beyond those two stays
+    /// unless the host asks for the other side.
     pub fn set_lang_de(&mut self, de: bool) {
-        self.locale = if de { Locale::De } else { Locale::En };
+        if self.locale_state.locale.is_de() != de {
+            self.locale_state.locale = if de { AppLocale::De } else { AppLocale::En };
+        }
+        i18n::set_active(self.locale_state.locale.code());
         craft_biz_ui::catalog::set_german(de);
     }
 
@@ -1753,16 +1497,17 @@ impl BuchApp {
 
     fn render_body(&mut self, ui: &mut egui::Ui, standalone: bool) {
         self.frame += 1;
-        craft_biz_ui::catalog::set_german(self.locale == Locale::De);
+        i18n::set_active(self.locale_state.locale.code());
+        craft_biz_ui::catalog::set_german(self.locale_state.locale.is_de());
         if ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::J)) {
             self.chat.open = !self.chat.open;
         }
         if standalone && (self.chat.busy || self.settings.scanning || self.settings.testing) {
             ui.ctx().request_repaint();
         }
-        let active_view_label = self.view.label(self.locale);
+        let active_view_label = self.view.label();
         let mut mutated_by_chat = false;
-        self.chat.poll(&mut self.ctx, active_view_label, || {
+        self.chat.poll(&mut self.ctx, &active_view_label, || {
             mutated_by_chat = true;
         });
         self.settings.poll(&mut self.chat);
@@ -1793,7 +1538,7 @@ impl BuchApp {
         egui::Panel::bottom("buch_status").show(ui, |ui| {
             ui.horizontal(|ui| {
                 let msg = if self.status.is_empty() {
-                    self.t("Bereit.", "Ready.").to_string()
+                    tr("Ready.").to_string()
                 } else {
                     self.status.clone()
                 };
@@ -1827,9 +1572,11 @@ impl BuchApp {
                 .max_size(max_w)
                 .resizable(true)
                 .show(ui, |ui| {
-                    self.chat.ui(ui, &mut self.ctx, active_view_label, || {
-                        mutated = true;
-                    });
+                    let palette = self.skin.palette();
+                    self.chat
+                        .ui(ui, &mut self.ctx, &active_view_label, &palette, || {
+                            mutated = true;
+                        });
                 });
             if mutated {
                 self.dirty = true;
@@ -1844,7 +1591,13 @@ impl BuchApp {
             View::AccountLedger => self.view_account_ledger(ui),
             View::U30 => self.view_u30(ui),
             View::Drafts => self.view_drafts(ui),
-            View::LlmSettings => ui_llm_settings(ui, &mut self.settings, &mut self.chat),
+            View::LlmSettings => ui_llm_settings(
+                ui,
+                &mut self.settings,
+                &mut self.chat,
+                &mut self.skin,
+                &mut self.locale_state,
+            ),
         });
 
         let actions = std::mem::take(&mut self.pending);
@@ -1949,7 +1702,7 @@ mod tests {
     #[test]
     fn views_and_months_parse() {
         for v in View::ALL {
-            assert!(!v.label(Locale::De).is_empty());
+            assert!(!v.label().is_empty());
         }
         assert_eq!(View::parse("u30"), Some(View::U30));
         assert_eq!(View::parse("bank"), Some(View::BankInbox));
