@@ -1,0 +1,185 @@
+# Pseudo-RTL (ar-XB) pseudo-locale catalog for BuchCraft (buchcraft-app).
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+	Overview	‮[Overview]‬
+	Bank inbox	‮[Bank inbox]‬
+	Book entry	‮[Book entry]‬
+	Journal	‮[Journal]‬
+	Trial balance	‮[Trial balance]‬
+	Account ledger	‮[Account ledger]‬
+	VAT return (U30)	‮[VAT return (U30)]‬
+	Drafts	‮[Drafts]‬
+	LLM & Settings	‮[LLM & Settings]‬
+	DEMO	‮[DEMO]‬
+	Chat (Ctrl+J)	‮[Chat (Ctrl+J)]‬
+	closed	‮[closed]‬
+	Month:	‮[Month:]‬
+	Ready.	‮[Ready.]‬
+	The ledger, the bank inbox, and the VAT worksheet.	‮[The ledger, the bank inbox, and the VAT worksheet.]‬
+	Accounts inserted: {n}	‮[Accounts inserted: {n}]‬
+	Demo company loaded (October 2026)	‮[Demo company loaded (October 2026)]‬
+	Booked {beleg}	‮[Booked {beleg}]‬
+	Imported: {imported} / duplicates: {duplicates}	‮[Imported: {imported} / duplicates: {duplicates}]‬
+	Reversal {beleg}	‮[Reversal {beleg}]‬
+	Draft booked {beleg}	‮[Draft booked {beleg}]‬
+	Draft discarded	‮[Draft discarded]‬
+	Drafts: {drafted} / rejected: {rejected}	‮[Drafts: {drafted} / rejected: {rejected}]‬
+	Month closed: {month}	‮[Month closed: {month}]‬
+	Hold {beleg}	‮[Hold {beleg}]‬
+	Released {beleg}	‮[Released {beleg}]‬
+	Choose an account	‮[Choose an account]‬
+	Choose a contra account	‮[Choose a contra account]‬
+	Empty ledger	‮[Empty ledger]‬
+	No entries yet. Seed the chart of accounts, or load the demo company.	‮[No entries yet. Seed the chart of accounts, or load the demo company.]‬
+	Seed EKR chart	‮[Seed EKR chart]‬
+	Load demo company	‮[Load demo company]‬
+	Bank (2800)	‮[Bank (2800)]‬
+	Revenue (month)	‮[Revenue (month)]‬
+	Expenses (month)	‮[Expenses (month)]‬
+	VAT payable	‮[VAT payable]‬
+	Revenue and expenses, last 6 months	‮[Revenue and expenses, last 6 months]‬
+	Bank inbox: {n} open lines	‮[Bank inbox: {n} open lines]‬
+	Open drafts: {n}	‮[Open drafts: {n}]‬
+	Entries this month: {n}	‮[Entries this month: {n}]‬
+	max {amount}	‮[max {amount}]‬
+	Bank inbox: unbooked statement lines	‮[Bank inbox: unbooked statement lines]‬
+	Choose account and tax key, then book. The amount is gross; the VAT line is split off.	‮[Choose account and tax key, then book. The amount is gross; the VAT line is split off.]‬
+	Import CSV:	‮[Import CSV:]‬
+	Import	‮[Import]‬
+	Everything is booked.	‮[Everything is booked.]‬
+	Date	‮[Date]‬
+	Partner	‮[Partner]‬
+	Reference	‮[Reference]‬
+	Amount	‮[Amount]‬
+	Account	‮[Account]‬
+	Account...	‮[Account...]‬
+	Tax	‮[Tax]‬
+	Tax key	‮[Tax key]‬
+	Book	‮[Book]‬
+	New entry (gross)	‮[New entry (gross)]‬
+	The account gets the net amount, the tax line is generated, the contra account gets minus gross.	‮[The account gets the net amount, the tax line is generated, the contra account gets minus gross.]‬
+	Document cycle	‮[Document cycle]‬
+	Description	‮[Description]‬
+	Contra account	‮[Contra account]‬
+	Gross	‮[Gross]‬
+	Net	‮[Net]‬
+	No entries this month.	‮[No entries this month.]‬
+	[reversed]	‮[[reversed]]‬
+	[hold]	‮[[hold]]‬
+	tax line	‮[tax line]‬
+	Reason:	‮[Reason:]‬
+	Book reversal	‮[Book reversal]‬
+	Reverse...	‮[Reverse...]‬
+	Retained until {date}	‮[Retained until {date}]‬
+	Legal hold active (GoBD/BAO)	‮[Legal hold active (GoBD/BAO)]‬
+	Name:	‮[Name:]‬
+	Hold	‮[Hold]‬
+	Release	‮[Release]‬
+	Release...	‮[Release...]‬
+	Hold...	‮[Hold...]‬
+	Name	‮[Name]‬
+	Debit	‮[Debit]‬
+	Credit	‮[Credit]‬
+	Balance	‮[Balance]‬
+	Total	‮[Total]‬
+	Opening balance: {amount}	‮[Opening balance: {amount}]‬
+	Document	‮[Document]‬
+	VAT return pre-fill (U30)	‮[VAT return pre-fill (U30)]‬
+	KZ	‮[KZ]‬
+	Field	‮[Field]‬
+	Pre-filled from booked entries. Not a filing: check before submitting in FinanzOnline. Positive KZ 095 = payable.	‮[Pre-filled from booked entries. Not a filing: check before submitting in FinanzOnline. Positive KZ 095 = payable.]‬
+	This month is closed.	‮[This month is closed.]‬
+	I want to close this month (cannot be undone)	‮[I want to close this month (cannot be undone)]‬
+	Close month	‮[Close month]‬
+	Total supplies and services	‮[Total supplies and services]‬
+	of which 13 %	‮[of which 13 %]‬
+	of which 20 %	‮[of which 20 %]‬
+	of which 10 %	‮[of which 10 %]‬
+	Input VAT	‮[Input VAT]‬
+	Input VAT, intra-EU acquisitions	‮[Input VAT, intra-EU acquisitions]‬
+	Intra-EU acquisitions, total	‮[Intra-EU acquisitions, total]‬
+	Intra-EU acquisitions 20 %	‮[Intra-EU acquisitions 20 %]‬
+	Payable (+) / credit (-)	‮[Payable (+) / credit (-)]‬
+	Drafts from other craft apps	‮[Drafts from other craft apps]‬
+	Fetch inbox	‮[Fetch inbox]‬
+	No open drafts.	‮[No open drafts.]‬
+	Discard	‮[Discard]‬
+	No VAT on this line	‮[No VAT on this line]‬
+	Sales 20 %	‮[Sales 20 %]‬
+	Sales 10 %	‮[Sales 10 %]‬
+	Sales 13 %	‮[Sales 13 %]‬
+	Purchases 20 %, input tax	‮[Purchases 20 %, input tax]‬
+	Purchases 10 %, input tax	‮[Purchases 10 %, input tax]‬
+	Purchases 13 %, input tax	‮[Purchases 13 %, input tax]‬
+	Goods bought from another EU country (intra-EU acquisition), 20 %	‮[Goods bought from another EU country (intra-EU acquisition), 20 %]‬
+	Service from a business abroad, tax passes to you (reverse charge), 20 %	‮[Service from a business abroad, tax passes to you (reverse charge), 20 %]‬
+	Goods sold to a business in another EU country, exempt	‮[Goods sold to a business in another EU country, exempt]‬
+	Goods exported to a third country, exempt	‮[Goods exported to a third country, exempt]‬
+	Sales of an exempt small business	‮[Sales of an exempt small business]‬
+	Service to a business abroad, not taxable in Austria	‮[Service to a business abroad, not taxable in Austria]‬
+	Appearance & language	‮[Appearance & language]‬
+	Language	‮[Language]‬
+	Choose the interface language for all views, menus, and tooltips.	‮[Choose the interface language for all views, menus, and tooltips.]‬
+	LLM & chat settings (discovery, BYOK & agentic IDEs)	‮[LLM & chat settings (discovery, BYOK & agentic IDEs)]‬
+	No blind 'llama3': scans the real local models (Ollama / LM Studio), uses env keys or BYOK, and shows the MCP connection for agentic IDEs.	‮[No blind 'llama3': scans the real local models (Ollama / LM Studio), uses env keys or BYOK, and shows the MCP connection for agentic IDEs.]‬
+	1. Local LLMs & env keys	‮[1. Local LLMs & env keys]‬
+	Scanning...	‮[Scanning...]‬
+	Scan now	‮[Scan now]‬
+	ONLINE ({n} models)	‮[ONLINE ({n} models)]‬
+	OFFLINE	‮[OFFLINE]‬
+	Click a model to select it:	‮[Click a model to select it:]‬
+	Environment API keys:	‮[Environment API keys:]‬
+	SET	‮[SET]‬
+	Looking for local models and environment keys...	‮[Looking for local models and environment keys...]‬
+	2. Active provider & BYOK	‮[2. Active provider & BYOK]‬
+	Ollama (Local)	‮[Ollama (Local)]‬
+	LM Studio (Local)	‮[LM Studio (Local)]‬
+	Google Gemini (Cloud)	‮[Google Gemini (Cloud)]‬
+	OpenAI-Compatible	‮[OpenAI-Compatible]‬
+	Anthropic	‮[Anthropic]‬
+	Presets:	‮[Presets:]‬
+	Gemini models:	‮[Gemini models:]‬
+	Base URL:	‮[Base URL:]‬
+	Model:	‮[Model:]‬
+	API Key (BYOK):	‮[API Key (BYOK):]‬
+	empty = use the env key (if set)	‮[empty = use the env key (if set)]‬
+	Local: no API key needed.	‮[Local: no API key needed.]‬
+	BYOK key entered.	‮[BYOK key entered.]‬
+	Env key found (fine to leave this empty).	‮[Env key found (fine to leave this empty).]‬
+	No API key found: enter one (BYOK) or set the env key.	‮[No API key found: enter one (BYOK) or set the env key.]‬
+	Let the chat call tools	‮[Let the chat call tools]‬
+	Save chat transcripts locally (.jsonl)	‮[Save chat transcripts locally (.jsonl)]‬
+	Extra system note:	‮[Extra system note:]‬
+	Testing...	‮[Testing...]‬
+	Test connection	‮[Test connection]‬
+	Save settings	‮[Save settings]‬
+	Saved.	‮[Saved.]‬
+	Error: {error}	‮[Error: {error}]‬
+	Test failed: {error}	‮[Test failed: {error}]‬
+	3. Working with agentic IDEs (MCP)	‮[3. Working with agentic IDEs (MCP)]‬
+	BuchCraft ships a complete stdio MCP server (tools + bundled skills). Antigravity, Claude and Cursor need no separate API key:	‮[BuchCraft ships a complete stdio MCP server (tools + bundled skills). Antigravity, Claude and Cursor need no separate API key:]‬
+	Command: {cmd}	‮[Command: {cmd}]‬
+	Hello! I am the BuchCraft advisor (with EKR/UGB skill). Ask me e.g.:\n- 'What is a closing entry?'\n- 'Which account do I book office supplies with 20% input VAT to?'\n- 'Show me the current status and open bank lines.'\n- 'How does the VAT return (U30) work in BuchCraft?'	‮[Hello! I am the BuchCraft advisor (with EKR/UGB skill). Ask me e.g.:\n- 'What is a closing entry?'\n- 'Which account do I book office supplies with 20% input VAT to?'\n- 'Show me the current status and open bank lines.'\n- 'How does the VAT return (U30) work in BuchCraft?']‬
+	Reached the limit of 6 tool rounds.	‮[Reached the limit of 6 tool rounds.]‬
+	[Tool {tool} result]: {result}	‮[[Tool {tool} result]: {result}]‬
+	BuchCraft advisor	‮[BuchCraft advisor]‬
+	Normal	‮[Normal]‬
+	Max	‮[Max]‬
+	Clear	‮[Clear]‬
+	Auto / Settings...	‮[Auto / Settings...]‬
+	Tools	‮[Tools]‬
+	View prompt	‮[View prompt]‬
+	Note: the chat sends bookkeeping data to {provider}.	‮[Note: the chat sends bookkeeping data to {provider}.]‬
+	You	‮[You]‬
+	Tool	‮[Tool]‬
+	BuchCraft	‮[BuchCraft]‬
+	Confirm write action: {tool}	‮[Confirm write action: {tool}]‬
+	Allow once	‮[Allow once]‬
+	Deny	‮[Deny]‬
+	Denied by user.	‮[Denied by user.]‬
+	Retry	‮[Retry]‬
+	Thinking...	‮[Thinking...]‬
+	Send	‮[Send]‬
+	A question about bookkeeping, closing entries, EKR, U30...	‮[A question about bookkeeping, closing entries, EKR, U30...]‬
+	Chat preprompt (skills + live status)	‮[Chat preprompt (skills + live status)]‬
+	Dark	‮[Dark]‬
+	Light	‮[Light]‬

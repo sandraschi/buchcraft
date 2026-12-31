@@ -1,0 +1,186 @@
+# Français (fr) catalog for BuchCraft (buchcraft-app).
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+# Same format as storytold/craft-i18n.
+	Overview	Aperçu
+	Bank inbox	Boîte bancaire
+	Book entry	Saisir une écriture
+	Journal	Journal
+	Trial balance	Balance générale
+	Account ledger	Grand livre
+	VAT return (U30)	Déclaration TVA (U30)
+	Drafts	Brouillons
+	LLM & Settings	LLM et paramètres
+	DEMO	DÉMO
+	Chat (Ctrl+J)	Chat (Ctrl+J)
+	closed	clôturé
+	Month:	Mois :
+	Ready.	Prêt.
+	The ledger, the bank inbox, and the VAT worksheet.	Le grand livre, la boîte bancaire et la feuille de calcul TVA.
+	Accounts inserted: {n}	Comptes insérés : {n}
+	Demo company loaded (October 2026)	Société de démonstration chargée (octobre 2026)
+	Booked {beleg}	Comptabilisé {beleg}
+	Imported: {imported} / duplicates: {duplicates}	Importés : {imported} / doublons : {duplicates}
+	Reversal {beleg}	Extourne {beleg}
+	Draft booked {beleg}	Brouillon comptabilisé {beleg}
+	Draft discarded	Brouillon supprimé
+	Drafts: {drafted} / rejected: {rejected}	Brouillons : {drafted} / rejetés : {rejected}
+	Month closed: {month}	Mois clôturé : {month}
+	Hold {beleg}	Blocage {beleg}
+	Released {beleg}	Débloqué {beleg}
+	Choose an account	Choisir un compte
+	Choose a contra account	Choisir un compte de contrepartie
+	Empty ledger	Livre vide
+	No entries yet. Seed the chart of accounts, or load the demo company.	Aucune écriture pour le moment. Initialisez le plan comptable ou chargez la société de démonstration.
+	Seed EKR chart	Initialiser le plan EKR
+	Load demo company	Charger la société démo
+	Bank (2800)	Banque (2800)
+	Revenue (month)	Produits du mois
+	Expenses (month)	Charges du mois
+	VAT payable	TVA à payer
+	Revenue and expenses, last 6 months	Produits et charges, 6 derniers mois
+	Bank inbox: {n} open lines	Boîte bancaire : {n} lignes ouvertes
+	Open drafts: {n}	Brouillons ouverts : {n}
+	Entries this month: {n}	Écritures ce mois-ci : {n}
+	max {amount}	max {amount}
+	Bank inbox: unbooked statement lines	Boîte bancaire : lignes de relevé non comptabilisées
+	Choose account and tax key, then book. The amount is gross; the VAT line is split off.	Choisissez le compte et le code TVA, puis comptabilisez. Le montant est TTC ; la ligne de TVA est extraite automatiquement.
+	Import CSV:	Importer CSV :
+	Import	Importer
+	Everything is booked.	Tout est comptabilisé.
+	Date	Date
+	Partner	Tiers
+	Reference	Libellé
+	Amount	Montant
+	Account	Compte
+	Account...	Compte...
+	Tax	TVA
+	Tax key	Code TVA
+	Book	Comptabiliser
+	New entry (gross)	Nouvelle écriture (TTC)
+	The account gets the net amount, the tax line is generated, the contra account gets minus gross.	Le compte reçoit le montant HT, la ligne de TVA est générée et la contrepartie reçoit moins le TTC.
+	Document cycle	Série de pièces
+	Description	Description
+	Contra account	Contrepartie
+	Gross	TTC
+	Net	HT
+	No entries this month.	Aucune écriture ce mois-ci.
+	[reversed]	[extourné]
+	[hold]	[bloqué]
+	tax line	ligne de TVA
+	Reason:	Motif :
+	Book reversal	Comptabiliser l'extourne
+	Reverse...	Extourner...
+	Retained until {date}	Conservé jusqu'au {date}
+	Legal hold active (GoBD/BAO)	Blocage légal actif (GoBD/BAO)
+	Name:	Nom :
+	Hold	Bloquer
+	Release	Débloquer
+	Release...	Débloquer...
+	Hold...	Bloquer...
+	Name	Libellé
+	Debit	Débit
+	Credit	Crédit
+	Balance	Solde
+	Total	Total
+	Opening balance: {amount}	Solde d'ouverture : {amount}
+	Document	Pièce
+	VAT return pre-fill (U30)	Pré-remplissage TVA (U30)
+	KZ	Code
+	Field	Rubrique
+	Pre-filled from booked entries. Not a filing: check before submitting in FinanzOnline. Positive KZ 095 = payable.	Pré-rempli à partir des écritures comptabilisées. Ne constitue pas un dépôt : vérifiez avant de soumettre dans FinanzOnline. KZ 095 positif = à payer.
+	This month is closed.	Ce mois est clôturé.
+	I want to close this month (cannot be undone)	Je souhaite clôturer ce mois (irréversible)
+	Close month	Clôturer le mois
+	Total supplies and services	Total des livraisons et prestations
+	of which 13 %	dont 13 %
+	of which 20 %	dont 20 %
+	of which 10 %	dont 10 %
+	Input VAT	TVA déductible
+	Input VAT, intra-EU acquisitions	TVA déductible, acquisitions intra-UE
+	Intra-EU acquisitions, total	Acquisitions intra-UE, total
+	Intra-EU acquisitions 20 %	Acquisitions intra-UE 20 %
+	Payable (+) / credit (-)	À payer (+) / crédit (-)
+	Drafts from other craft apps	Brouillons d'autres applications Craft
+	Fetch inbox	Récupérer la boîte
+	No open drafts.	Aucun brouillon ouvert.
+	Discard	Supprimer
+	No VAT on this line	Aucune TVA sur cette ligne
+	Sales 20 %	Ventes 20 %
+	Sales 10 %	Ventes 10 %
+	Sales 13 %	Ventes 13 %
+	Purchases 20 %, input tax	Achats 20 %, TVA déductible
+	Purchases 10 %, input tax	Achats 10 %, TVA déductible
+	Purchases 13 %, input tax	Achats 13 %, TVA déductible
+	Goods bought from another EU country (intra-EU acquisition), 20 %	Biens achetés dans un autre pays de l'UE (acquisition intra-UE), 20 %
+	Service from a business abroad, tax passes to you (reverse charge), 20 %	Prestation d'une entreprise étrangère, autoliquidation (reverse charge), 20 %
+	Goods sold to a business in another EU country, exempt	Biens vendus à une entreprise d'un autre pays de l'UE, exonéré
+	Goods exported to a third country, exempt	Biens exportés vers un pays tiers, exonéré
+	Sales of an exempt small business	Ventes d'une petite entreprise exonérée
+	Service to a business abroad, not taxable in Austria	Prestation à une entreprise étrangère, non imposable en Autriche
+	Appearance & language	Apparence et langue
+	Language	Langue
+	Choose the interface language for all views, menus, and tooltips.	Choisissez la langue de l'interface pour toutes les vues, menus et infobulles.
+	LLM & chat settings (discovery, BYOK & agentic IDEs)	Paramètres LLM et chat (détection, BYOK et IDE agentiques)
+	No blind 'llama3': scans the real local models (Ollama / LM Studio), uses env keys or BYOK, and shows the MCP connection for agentic IDEs.	Pas de 'llama3' à l'aveugle : détecte vos vrais modèles locaux (Ollama / LM Studio), utilise les clés d'environnement ou BYOK, et affiche la connexion MCP pour les IDE agentiques.
+	1. Local LLMs & env keys	1. LLM locaux et clés d'environnement
+	Scanning...	Analyse en cours...
+	Scan now	Analyser maintenant
+	ONLINE ({n} models)	EN LIGNE ({n} modèles)
+	OFFLINE	HORS LIGNE
+	Click a model to select it:	Cliquez sur un modèle pour le sélectionner :
+	Environment API keys:	Clés API d'environnement :
+	SET	DÉFINI
+	Looking for local models and environment keys...	Recherche de modèles locaux et de clés d'environnement...
+	2. Active provider & BYOK	2. Fournisseur actif et BYOK
+	Ollama (Local)	Ollama (local)
+	LM Studio (Local)	LM Studio (local)
+	Google Gemini (Cloud)	Google Gemini (en ligne)
+	OpenAI-Compatible	Compatible OpenAI
+	Anthropic	Anthropic
+	Presets:	Préréglages :
+	Gemini models:	Modèles Gemini :
+	Base URL:	URL de base :
+	Model:	Modèle :
+	API Key (BYOK):	Clé API (BYOK) :
+	empty = use the env key (if set)	vide = utiliser la clé d'env (si définie)
+	Local: no API key needed.	Local : aucune clé API requise.
+	BYOK key entered.	Clé BYOK saisie.
+	Env key found (fine to leave this empty).	Clé d'environnement détectée (vous pouvez laisser vide).
+	No API key found: enter one (BYOK) or set the env key.	Aucune clé API trouvée : saisissez une clé (BYOK) ou définissez la variable d'environnement.
+	Let the chat call tools	Autoriser le chat à appeler des outils
+	Save chat transcripts locally (.jsonl)	Enregistrer les transcriptions localement (.jsonl)
+	Extra system note:	Note système supplémentaire :
+	Testing...	Test en cours...
+	Test connection	Tester la connexion
+	Save settings	Enregistrer les paramètres
+	Saved.	Enregistré.
+	Error: {error}	Erreur : {error}
+	Test failed: {error}	Échec du test : {error}
+	3. Working with agentic IDEs (MCP)	3. Intégration aux IDE agentiques (MCP)
+	BuchCraft ships a complete stdio MCP server (tools + bundled skills). Antigravity, Claude and Cursor need no separate API key:	BuchCraft inclut un serveur MCP stdio complet (outils + compétences intégrées). Antigravity, Claude et Cursor ne nécessitent aucune clé API séparée :
+	Command: {cmd}	Commande : {cmd}
+	Hello! I am the BuchCraft advisor (with EKR/UGB skill). Ask me e.g.:\n- 'What is a closing entry?'\n- 'Which account do I book office supplies with 20% input VAT to?'\n- 'Show me the current status and open bank lines.'\n- 'How does the VAT return (U30) work in BuchCraft?'	Bonjour ! Je suis le conseiller BuchCraft (compétence EKR/UGB). Demandez-moi par exemple :\n- 'Qu'est-ce qu'une écriture de clôture ?'\n- 'Sur quel compte comptabiliser des fournitures de bureau avec 20 % de TVA déductible ?'\n- 'Montre-moi l'état actuel et les lignes bancaires ouvertes.'\n- 'Comment fonctionne la déclaration TVA (U30) dans BuchCraft ?'
+	Reached the limit of 6 tool rounds.	Limite de 6 tours d'outils atteinte.
+	[Tool {tool} result]: {result}	[Résultat outil {tool}] : {result}
+	BuchCraft advisor	Conseiller BuchCraft
+	Normal	Normal
+	Max	Max
+	Clear	Effacer
+	Auto / Settings...	Auto / Paramètres...
+	Tools	Outils
+	View prompt	Voir le prompt
+	Note: the chat sends bookkeeping data to {provider}.	Remarque : le chat envoie des données comptables à {provider}.
+	You	Vous
+	Tool	Outil
+	BuchCraft	BuchCraft
+	Confirm write action: {tool}	Confirmer l'action d'écriture : {tool}
+	Allow once	Autoriser une fois
+	Deny	Refuser
+	Denied by user.	Refusé par l'utilisateur.
+	Retry	Réessayer
+	Thinking...	Réflexion...
+	Send	Envoyer
+	A question about bookkeeping, closing entries, EKR, U30...	Une question sur la comptabilité, la clôture, EKR, U30...
+	Chat preprompt (skills + live status)	Pré-prompt du chat (compétences + état en direct)
+	Dark	Sombre
+	Light	Clair
