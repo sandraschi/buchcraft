@@ -317,6 +317,8 @@ pub struct BuchApp {
     zoom: f32,
     chat: ChatDockState,
     settings: SettingsState,
+    skin: craft_biz_ui::skins::SkinState,
+    locale_state: craft_biz_ui::i18n::LocaleState,
 }
 
 impl BuchApp {
@@ -361,6 +363,8 @@ impl BuchApp {
             frame: 0,
             chat: ChatDockState::default(),
             settings: SettingsState::default(),
+            skin: craft_biz_ui::skins::SkinState::load("buchcraft"),
+            locale_state: craft_biz_ui::i18n::LocaleState::load("buchcraft"),
         };
         app.reload();
         app
@@ -1827,9 +1831,11 @@ impl BuchApp {
                 .max_size(max_w)
                 .resizable(true)
                 .show(ui, |ui| {
-                    self.chat.ui(ui, &mut self.ctx, active_view_label, || {
-                        mutated = true;
-                    });
+                    let palette = self.skin.palette();
+                    self.chat
+                        .ui(ui, &mut self.ctx, active_view_label, &palette, || {
+                            mutated = true;
+                        });
                 });
             if mutated {
                 self.dirty = true;
@@ -1844,7 +1850,13 @@ impl BuchApp {
             View::AccountLedger => self.view_account_ledger(ui),
             View::U30 => self.view_u30(ui),
             View::Drafts => self.view_drafts(ui),
-            View::LlmSettings => ui_llm_settings(ui, &mut self.settings, &mut self.chat),
+            View::LlmSettings => ui_llm_settings(
+                ui,
+                &mut self.settings,
+                &mut self.chat,
+                &mut self.skin,
+                &mut self.locale_state,
+            ),
         });
 
         let actions = std::mem::take(&mut self.pending);

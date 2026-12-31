@@ -16,7 +16,8 @@
 
 use chrono::{Datelike, NaiveDate, Utc};
 use craft_biz::ekr::{seed_accounts, AccountKind, TaxDirection, TaxKey};
-use craft_biz::{BizError, Money};
+pub use craft_biz::Money;
+use craft_biz::BizError;
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};

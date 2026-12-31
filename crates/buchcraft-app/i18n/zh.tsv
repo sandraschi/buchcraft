@@ -1,0 +1,184 @@
+# 中文 (zh) catalog for BuchCraft (buchcraft-app).
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+# Same format as storytold/craft-i18n.
+	Overview	概览
+	Bank inbox	银行收件箱
+	Book entry	记账录入
+	Journal	日记账
+	Trial balance	试算平衡表
+	Account ledger	明细账
+	VAT return (U30)	增值税申报 (U30)
+	Drafts	草稿
+	LLM & Settings	LLM 与设置
+	DEMO	演示
+	Chat (Ctrl+J)	聊天 (Ctrl+J)
+	closed	已结账
+	Month:	月份:
+	Ready.	就绪。
+	The ledger, the bank inbox, and the VAT worksheet.	总账、银行收件箱与增值税计算表。
+	Accounts inserted: {n}	已添加科目: {n}
+	Demo company loaded (October 2026)	已加载演示公司 (2026年10月)
+	Booked {beleg}	已记账 {beleg}
+	Imported: {imported} / duplicates: {duplicates}	已导入: {imported} / 重复: {duplicates}
+	Reversal {beleg}	冲销凭证 {beleg}
+	Draft booked {beleg}	草稿已记账 {beleg}
+	Draft discarded	草稿已丢弃
+	Drafts: {drafted} / rejected: {rejected}	草稿: {drafted} / 已拒绝: {rejected}
+	Month closed: {month}	月份已结账: {month}
+	Hold {beleg}	已锁定 {beleg}
+	Released {beleg}	已解除锁定 {beleg}
+	Choose an account	请选择一个科目
+	Choose a contra account	请选择一个对方科目
+	Empty ledger	空账簿
+	No entries yet. Seed the chart of accounts, or load the demo company.	尚无分录。请初始化会计科目表，或加载演示公司。
+	Seed EKR chart	初始化 EKR 科目表
+	Load demo company	加载演示公司
+	Bank (2800)	银行 (2800)
+	Revenue (month)	本月收入
+	Expenses (month)	本月支出
+	VAT payable	应缴增值税
+	Revenue and expenses, last 6 months	近6个月收入与支出
+	Bank inbox: {n} open lines	银行收件箱: {n} 条待处理
+	Open drafts: {n}	待处理草稿: {n}
+	Entries this month: {n}	本月分录数: {n}
+	max {amount}	最高 {amount}
+	Bank inbox: unbooked statement lines	银行收件箱: 未记账对账单明细
+	Choose account and tax key, then book. The amount is gross; the VAT line is split off.	选择科目和税码后记账。金额为含税总额，增值税行将自动拆分。
+	Import CSV:	导入 CSV:
+	Import	导入
+	Everything is booked.	全部已记账。
+	Date	日期
+	Partner	往来单位
+	Reference	摘要
+	Amount	金额
+	Account	科目
+	Account...	选择科目...
+	Tax	税额
+	Tax key	税码
+	Book	记账
+	New entry (gross)	新建分录 (含税)
+	The account gets the net amount, the tax line is generated, the contra account gets minus gross.	主科目记净额，自动生成税行，对方科目记负含税总额。
+	Document cycle	凭证类别
+	Description	摘要
+	Contra account	对方科目
+	Gross	含税总额
+	Net	净额
+	No entries this month.	本月无分录。
+	[reversed]	[已冲销]
+	[hold]	[已锁定]
+	tax line	税行
+	Reason:	原因:
+	Book reversal	记账冲销
+	Reverse...	冲销...
+	Retained until {date}	保存期限至 {date}
+	Legal hold active (GoBD/BAO)	法定保存锁定已启用 (GoBD/BAO)
+	Name:	姓名:
+	Hold	锁定
+	Release	解除
+	Release...	解除...
+	Hold...	锁定...
+	Name	名称
+	Debit	借方
+	Credit	贷方
+	Balance	余额
+	Total	合计
+	Opening balance: {amount}	期初余额: {amount}
+	Document	凭证号
+	VAT return pre-fill (U30)	增值税申报预填表 (U30)
+	KZ	栏次
+	Field	项目
+	Pre-filled from booked entries. Not a filing: check before submitting in FinanzOnline. Positive KZ 095 = payable.	根据已记账分录预填，并非正式申报：提交至 FinanzOnline 前请核对。KZ 095 为正表示应缴税额。
+	This month is closed.	本月已结账。
+	I want to close this month (cannot be undone)	确认结账本月 (操作不可撤销)
+	Close month	结账本月
+	Total supplies and services	销售货物与服务总额
+	of which 13 %	其中 13 %
+	of which 20 %	其中 20 %
+	of which 10 %	其中 10 %
+	Input VAT	进项税额
+	Input VAT, intra-EU acquisitions	欧盟境内采购进项税额
+	Intra-EU acquisitions, total	欧盟境内采购总额
+	Intra-EU acquisitions 20 %	欧盟境内采购 20 %
+	Payable (+) / credit (-)	应缴 (+) / 留抵 (-)
+	Drafts from other craft apps	来自其他 Craft 应用的草稿
+	Fetch inbox	拉取收件箱
+	No open drafts.	暂无待处理草稿。
+	Discard	丢弃
+	No VAT on this line	此行无增值税
+	Sales 20 %	销售 20 %
+	Sales 10 %	销售 10 %
+	Sales 13 %	销售 13 %
+	Purchases 20 %, input tax	采购 20 %，进项税
+	Purchases 10 %, input tax	采购 10 %，进项税
+	Purchases 13 %, input tax	采购 13 %，进项税
+	Goods bought from another EU country (intra-EU acquisition), 20 %	从其他欧盟国家采购货物 (欧盟境内采购)，20 %
+	Service from a business abroad, tax passes to you (reverse charge), 20 %	境外企业服务，税负转移至买方 (反向征收)，20 %
+	Goods sold to a business in another EU country, exempt	向其他欧盟国家企业销售货物，免税
+	Goods exported to a third country, exempt	向第三国出口货物，免税
+	Sales of an exempt small business	免税小规模企业销售
+	Service to a business abroad, not taxable in Austria	向境外企业提供服务，在奥地利不征税
+	Appearance & language	外观与语言
+	Language	语言
+	Choose the interface language for all views, menus, and tooltips.	选择所有视图、菜单和提示信息的界面语言。
+	LLM & chat settings (discovery, BYOK & agentic IDEs)	LLM 与聊天设置 (自动发现、BYOK 与智能体 IDE)
+	No blind 'llama3': scans the real local models (Ollama / LM Studio), uses env keys or BYOK, and shows the MCP connection for agentic IDEs.	拒绝盲目默认 'llama3'：扫描真实本地模型 (Ollama / LM Studio)，支持环境变量密钥或 BYOK，并展示智能体 IDE 的 MCP 连接方式。
+	1. Local LLMs & env keys	1. 本地 LLM 与环境变量密钥
+	Scanning...	正在扫描...
+	Scan now	立即扫描
+	ONLINE ({n} models)	在线 ({n} 个模型)
+	OFFLINE	离线
+	Click a model to select it:	点击选择一个模型:
+	Environment API keys:	环境变量 API 密钥:
+	SET	已设置
+	Looking for local models and environment keys...	正在搜索本地模型与环境变量密钥...
+	2. Active provider & BYOK	2. 当前服务商与 BYOK
+	Ollama (Local)	Ollama (本地)
+	LM Studio (Local)	LM Studio (本地)
+	Google Gemini (Cloud)	Google Gemini (云端)
+	OpenAI-Compatible	OpenAI 兼容
+	Anthropic	Anthropic
+	Presets:	预设:
+	Gemini models:	Gemini 模型:
+	Base URL:	基础 URL:
+	Model:	模型:
+	API Key (BYOK):	API 密钥 (BYOK):
+	empty = use the env key (if set)	留空 = 使用环境变量密钥 (若已设置)
+	Local: no API key needed.	本地运行：无需 API 密钥。
+	BYOK key entered.	已输入 BYOK 密钥。
+	Env key found (fine to leave this empty).	已检测到环境变量密钥 (留空即可)。
+	No API key found: enter one (BYOK) or set the env key.	未找到 API 密钥：请输入 BYOK 或设置环境变量密钥。
+	Let the chat call tools	允许聊天调用工具
+	Save chat transcripts locally (.jsonl)	在本地保存聊天记录 (.jsonl)
+	Extra system note:	附加系统说明:
+	Testing...	测试中...
+	Test connection	测试连接
+	Save settings	保存设置
+	Saved.	已保存。
+	Error: {error}	错误: {error}
+	Test failed: {error}	测试失败: {error}
+	3. Working with agentic IDEs (MCP)	3. 与智能体 IDE 协作 (MCP)
+	BuchCraft ships a complete stdio MCP server (tools + bundled skills). Antigravity, Claude and Cursor need no separate API key:	BuchCraft 内置完整的 stdio MCP 服务器 (含工具与内置技能)。在 Antigravity、Claude 和 Cursor 中无需单独配置 API 密钥:
+	Command: {cmd}	命令: {cmd}
+	Hello! I am the BuchCraft advisor (with EKR/UGB skill). Ask me e.g.:\n- 'What is a closing entry?'\n- 'Which account do I book office supplies with 20% input VAT to?'\n- 'Show me the current status and open bank lines.'\n- 'How does the VAT return (U30) work in BuchCraft?'	你好！我是具备 EKR/UGB 专业知识的 BuchCraft 顾问。你可以这样问我：\n- '什么是结账分录？'\n- '含 20% 进项税的办公用品应该记入哪个科目？'\n- '显示当前状态和未处理的银行明细。'\n- 'BuchCraft 中的增值税申报 (U30) 是如何运作的？'
+	Reached the limit of 6 tool rounds.	已达到 6 轮工具调用上限。
+	[Tool {tool} result]: {result}	[工具 {tool} 结果]: {result}
+	BuchCraft advisor	BuchCraft 顾问
+	Normal	正常
+	Max	最大
+	Clear	清空
+	Auto / Settings...	自动 / 设置...
+	Tools	工具
+	View prompt	查看提示词
+	Note: the chat sends bookkeeping data to {provider}.	注意：聊天会将账务数据发送至 {provider}。
+	You	你
+	Tool	工具
+	BuchCraft	BuchCraft
+	Confirm write action: {tool}	确认写入操作: {tool}
+	Allow once	允许一次
+	Deny	拒绝
+	Denied by user.	已被用户拒绝。
+	Retry	重试
+	Thinking...	思考中...
+	Send	发送
+	A question about bookkeeping, closing entries, EKR, U30...	关于记账、结账分录、EKR、U30 的问题...
+	Chat preprompt (skills + live status)	聊天前置提示词 (技能 + 实时状态)

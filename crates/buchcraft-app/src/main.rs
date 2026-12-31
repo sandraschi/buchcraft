@@ -1,6 +1,6 @@
 //! `buchcraft-app`: the BuchCraft desktop window.
 //!
-//! Flags: `--db PATH`, `--lang de|en`, `--dark`, `--view NAME`, `--month YYYY-MM`,
+//! Flags: `--db PATH`, `--lang en|de|fr|es|ja|ko|zh`, `--dark`, `--view NAME`, `--month YYYY-MM`,
 //! `--smoke` (headless status check, no window), `--screenshot PATH` (render,
 //! save one PNG, exit).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -9,7 +9,7 @@ use buchcraft_app::{default_db, BuchApp, MonthSel, Shot, View};
 use buchcraft_core::{dispatch, Command, Confinement, Ctx};
 use buchcraft_store::Ledger;
 use craft_biz::bus::Bus;
-use craft_biz::i18n::Locale;
+use craft_biz_ui::i18n::AppLocale;
 use eframe::egui;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -84,10 +84,13 @@ fn main() -> ExitCode {
         };
     }
     let mut app = BuchApp::new(ctx, db.display().to_string());
-    if let Some(l) = args.lang.as_deref().and_then(Locale::parse) {
-        app.locale = l;
+    if let Some(code) = args.lang.as_deref() {
+        app.set_app_locale(AppLocale::from_code(code));
     }
-    app.dark = args.dark;
+    if args.dark && app.skin.skin.is_light() {
+        app.skin.toggle_daylight();
+    }
+    app.dark = !app.skin.skin.is_light();
     if let Some(v) = args.view.as_deref().and_then(View::parse) {
         app.view = v;
     }
@@ -104,7 +107,14 @@ fn main() -> ExitCode {
             .with_title("BuchCraft"),
         ..Default::default()
     };
-    match eframe::run_native("BuchCraft", options, Box::new(move |_cc| Ok(Box::new(app)))) {
+    match eframe::run_native(
+        "BuchCraft",
+        options,
+        Box::new(move |cc| {
+            craft_biz_ui::theme::install_fonts(&cc.egui_ctx);
+            Ok(Box::new(app))
+        }),
+    ) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("buchcraft-app: {e}");
