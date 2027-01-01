@@ -171,7 +171,10 @@ fn inbox_drain_creates_drafts_and_rejects_unknown() {
 
 #[test]
 fn confinement_blocks_files_outside_roots() {
-    let root = std::env::temp_dir().join(format!("buchcraft-conf-{}", std::process::id()));
+    // TEMP can be an 8.3 short path (`C:\Users\RUNNER~1\...` on GitHub), which the fence
+    // refuses on purpose, so use the resolved long path.
+    let temp = craft_biz::confine::plain(std::env::temp_dir().canonicalize().unwrap());
+    let root = temp.join(format!("buchcraft-conf-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let csv = root.join("bank.csv");
     std::fs::write(
@@ -197,7 +200,7 @@ fn confinement_blocks_files_outside_roots() {
     )
     .unwrap();
     assert_eq!(r["imported"], 1);
-    let outside = std::env::temp_dir().join("buchcraft-outside.csv");
+    let outside = temp.join("buchcraft-outside.csv");
     assert!(call(
         &mut c,
         "buch_export_csv",
